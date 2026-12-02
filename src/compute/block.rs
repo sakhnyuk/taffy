@@ -447,7 +447,11 @@ pub fn compute_block_layout(
     let box_sizing_adjustment =
         if style.box_sizing() == BoxSizing::ContentBox { padding_border_size } else { Size::ZERO };
 
-    let preferred = known_dimensions.or(style.size().maybe_resolve(parent_size, |val, basis| tree.calc(val, basis)));
+    // What an axis's definite size is, for the limits transferred through a ratio (none without one)
+    let preferred = match aspect_ratio {
+        Some(_) => known_dimensions.or(style.size().maybe_resolve(parent_size, |val, basis| tree.calc(val, basis))),
+        None => Size::NONE,
+    };
     let min_size = style
         .min_size()
         .maybe_resolve(parent_size, |val, basis| tree.calc(val, basis))

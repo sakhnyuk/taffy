@@ -644,15 +644,30 @@ impl Size<Option<f32>> {
     /// Only the limits of the ratio-determining axis transfer into the ratio-dependent one
     /// (css-sizing-4 §5.1): `width: 100px; aspect-ratio: 2; min-height: 80px` is 100 wide and 80
     /// high in Chrome, not 160 wide.
+    #[inline]
     pub fn maybe_apply_aspect_ratio_into_auto(
         self,
         aspect_ratio: Option<f32>,
         preferred: Size<Option<f32>>,
     ) -> Size<Option<f32>> {
+        self.maybe_apply_aspect_ratio_into_indefinite(aspect_ratio, preferred.map(|v| v.is_some()))
+    }
+
+    /// [`Size::maybe_apply_aspect_ratio_into_auto`] given only whether each axis has a definite
+    /// size (`definite`).
+    #[inline]
+    pub fn maybe_apply_aspect_ratio_into_indefinite(
+        self,
+        aspect_ratio: Option<f32>,
+        definite: Size<bool>,
+    ) -> Size<Option<f32>> {
+        if aspect_ratio.is_none() {
+            return self;
+        }
         let transferred = self.maybe_apply_aspect_ratio(aspect_ratio);
         Size {
-            width: if preferred.width.is_some() { self.width } else { transferred.width },
-            height: if preferred.height.is_some() { self.height } else { transferred.height },
+            width: if definite.width { self.width } else { transferred.width },
+            height: if definite.height { self.height } else { transferred.height },
         }
     }
 }
