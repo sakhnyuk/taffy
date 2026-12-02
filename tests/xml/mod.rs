@@ -6398,6 +6398,38 @@ mod blockflex {
     }
 
     #[test]
+    fn blockflex_aspect_ratio_automatic_minimum_column_item_shorter_column__border_box_ltr() {
+        crate::run_xml_test(
+            "blockflex",
+            "blockflex_aspect_ratio_automatic_minimum_column_item_shorter_column__border_box_ltr",
+        );
+    }
+
+    #[test]
+    fn blockflex_aspect_ratio_automatic_minimum_column_item_shorter_column__content_box_ltr() {
+        crate::run_xml_test(
+            "blockflex",
+            "blockflex_aspect_ratio_automatic_minimum_column_item_shorter_column__content_box_ltr",
+        );
+    }
+
+    #[test]
+    fn blockflex_aspect_ratio_automatic_minimum_column_item_shorter_column__border_box_rtl() {
+        crate::run_xml_test(
+            "blockflex",
+            "blockflex_aspect_ratio_automatic_minimum_column_item_shorter_column__border_box_rtl",
+        );
+    }
+
+    #[test]
+    fn blockflex_aspect_ratio_automatic_minimum_column_item_shorter_column__content_box_rtl() {
+        crate::run_xml_test(
+            "blockflex",
+            "blockflex_aspect_ratio_automatic_minimum_column_item_shorter_column__content_box_rtl",
+        );
+    }
+
+    #[test]
     fn blockflex_aspect_ratio_automatic_minimum_container_stretch_width__border_box_ltr() {
         crate::run_xml_test(
             "blockflex",
