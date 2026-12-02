@@ -1,5 +1,11 @@
 # Changelog
 
+## Unreleased
+
+### Fixed
+
+- Flexbox: a column without a height is sized from its items' hypothetical main sizes, as browsers do, so a `flex: 1` item with a `height` no longer keeps the column open (#1299).
+
 ## 0.16.1
 
 ### Fixed

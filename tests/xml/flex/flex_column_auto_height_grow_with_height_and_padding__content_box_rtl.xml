@@ -1,0 +1,13 @@
+<test name="flex_column_auto_height_grow_with_height_and_padding__content_box_rtl" use-rounding="true">
+  <viewport width="max-content" height="max-content"/>
+  <input>
+    <div box-sizing="content-box" direction="rtl" position="absolute" flex-direction="column" width="100px">
+      <div box-sizing="content-box" direction="rtl" position="relative" flex-grow="1" flex-basis="0px" height="67px" padding-top="14px"/>
+    </div>
+  </input>
+  <expectations>
+    <node x="0" y="0" width="100" height="14">
+      <node x="0" y="0" width="100" height="14"/>
+    </node>
+  </expectations>
+</test>
