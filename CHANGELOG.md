@@ -1,5 +1,11 @@
 # Changelog
 
+## Unreleased
+
+### Fixed
+
+- Flexbox: the automatic minimum main size of an item with `aspect-ratio` includes the size transferred through the ratio from its cross size (its definite cross size; in a column its width; in a row the height of its padding and border), as browsers do: an item with a `height` and `aspect-ratio` in a narrower row no longer shrinks below the width its height gives.
+
 ## 0.16.1
 
 ### Fixed

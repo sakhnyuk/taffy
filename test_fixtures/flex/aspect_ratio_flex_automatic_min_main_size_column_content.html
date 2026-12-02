@@ -1,0 +1,19 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <script src="../../scripts/gentest/test_helper.js"></script>
+  <link rel="stylesheet" type="text/css" href="../../scripts/gentest/test_base_style.css">
+  <title>
+    The width of a column item's content transfers to its minimum height
+  </title>
+</head>
+<body>
+
+<div id="test-root" style="flex-direction: column; width: 300px; height: 100px; align-items: flex-start;">
+  <div style="flex-grow: 1; aspect-ratio: 0.25;">
+    <div style="width: 40px;"></div>
+  </div>
+</div>
+
+</body>
+</html>

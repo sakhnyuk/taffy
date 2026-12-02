@@ -1,0 +1,17 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <script src="../../scripts/gentest/test_helper.js"></script>
+  <link rel="stylesheet" type="text/css" href="../../scripts/gentest/test_base_style.css">
+  <title>
+    A column item with a width and aspect-ratio does not shrink below the height its width gives
+  </title>
+</head>
+<body>
+
+<div id="test-root" style="flex-direction: column; width: 200px; height: 50px; align-items: flex-start;">
+  <div style="width: 100px; aspect-ratio: 1;"></div>
+</div>
+
+</body>
+</html>

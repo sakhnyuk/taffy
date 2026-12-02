@@ -1,0 +1,13 @@
+<test name="aspect_ratio_flex_automatic_min_main_size_definite_cross_size_overflow_hidden__content_box_ltr" use-rounding="true">
+  <viewport width="max-content" height="max-content"/>
+  <input>
+    <div box-sizing="content-box" direction="ltr" position="absolute" width="50px">
+      <div box-sizing="content-box" direction="ltr" position="relative" overflow-x="hidden" overflow-y="hidden" scrollbar-width="15" height="100px" aspect-ratio="1"/>
+    </div>
+  </input>
+  <expectations>
+    <node x="0" y="0" width="50" height="100">
+      <node x="0" y="0" width="50" height="100" scroll_width="0" scroll_height="0"/>
+    </node>
+  </expectations>
+</test>
