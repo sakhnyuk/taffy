@@ -918,6 +918,13 @@ fn compute_inner(
                 top: 0.0,
                 bottom: resolved_padding.bottom,
             });
+            // The block-end edge of the in-flow content: a scroll container's last in-flow child's
+            // bottom margin doesn't collapse through it, so it stays in its content height, and
+            // the bottom padding follows it (Chrome; CSS Overflow 3 §2.2).
+            let content_bottom = intrinsic_outer_height
+                - resolved_border.vertical_axis_sum()
+                - scrollbar_gutter.vertical_axis_sum();
+            inflow_overflow_rect = inflow_overflow_rect.union(Rect { bottom: content_bottom, ..Rect::ZERO });
         }
         output.scrollable_overflow_rect = finalize_scrollable_overflow(
             inflow_overflow_rect,
