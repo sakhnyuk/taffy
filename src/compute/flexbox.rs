@@ -1088,10 +1088,31 @@ fn determine_flex_base_size(
             },
         };
 
+        // A cross size that is a sizing keyword is no `auto`: the item is not stretched, and it is
+        // measured for its flex base size under the constraint the keyword gives (`width:
+        // min-content` in a column: its content height at its min-content width), or at the size
+        // `stretch` gives, as its cross size will be (`calculate_hypothetical_cross_size`).
+        let cross_keyword = resolve_sizing_keyword(
+            child.size_style.cross(dir),
+            cross_axis_parent_size
+                .map(|val| constants.divided_cross_space(val))
+                .maybe_sub(child.margin.cross_axis_sum(dir))
+                .maybe_max(0.0),
+            cross_axis_parent_size,
+            |val, basis| tree.calc(val, basis),
+        );
+        let cross_axis_available_space = match cross_keyword {
+            Some(SizingKeywordResolution::Measure(available)) => available,
+            _ => cross_axis_available_space,
+        };
+
         // Known dimensions for child sizing
         let mut child_cross_size_is_definite = child.size.cross(dir).is_some();
         let child_known_dimensions = {
             let mut ckd = child.size.with_main(dir, None);
+            if let Some(SizingKeywordResolution::Exact(size)) = cross_keyword {
+                ckd.set_cross(dir, Some(size));
+            }
             // Clamp the definite cross size by the cross min/max sizes so that sizes
             // transferred through an intrinsic aspect ratio (e.g. for replaced elements)
             // are based on the used cross size.
@@ -1103,6 +1124,7 @@ fn determine_flex_base_size(
                 && !child.margin_is_auto.cross_start(constants.dir)
                 && !child.margin_is_auto.cross_end(constants.dir)
                 && ckd.cross(dir).is_none()
+                && cross_keyword.is_none()
             {
                 ckd.set_cross(dir, cross_axis_available_space.into_option());
                 // The cross size of a stretched item is definite if the container has a definite
