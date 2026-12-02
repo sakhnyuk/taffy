@@ -1,0 +1,21 @@
+<test name="stretch_cross_size_floored_by_padding__content_box_rtl" use-rounding="true">
+  <viewport width="max-content" height="max-content"/>
+  <input>
+    <div box-sizing="content-box" direction="rtl" position="absolute" flex-direction="column" width="390px">
+      <div box-sizing="content-box" direction="rtl" position="relative" height="16px" padding-bottom="16px">
+        <div box-sizing="content-box" direction="rtl" position="relative" flex-direction="column" padding-bottom="4px">
+          <div box-sizing="content-box" direction="rtl" position="relative"/>
+        </div>
+      </div>
+    </div>
+  </input>
+  <expectations>
+    <node x="0" y="0" width="390" height="32">
+      <node x="0" y="0" width="390" height="32">
+        <node x="390" y="0" width="0" height="16">
+          <node x="0" y="0" width="0" height="0"/>
+        </node>
+      </node>
+    </node>
+  </expectations>
+</test>

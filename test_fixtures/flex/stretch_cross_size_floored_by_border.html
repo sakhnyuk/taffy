@@ -1,0 +1,21 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <script src="../../scripts/gentest/test_helper.js"></script>
+  <link rel="stylesheet" type="text/css" href="../../scripts/gentest/test_base_style.css">
+  <title>
+    A stretched flex container in a line smaller than its border is as large as its border
+  </title>
+</head>
+<body>
+
+<div id="test-root" style="flex-direction: column; width: 390px;">
+  <div style="height: 0px;">
+    <div style="flex-direction: column; border-bottom-width: 4px;">
+      <div></div>
+    </div>
+  </div>
+</div>
+
+</body>
+</html>
