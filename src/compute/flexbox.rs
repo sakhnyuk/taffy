@@ -2,6 +2,7 @@
 use crate::compute::common::alignment::{
     child_first_baseline, compute_alignment_offset, resolve_self_alignment_safety,
 };
+use crate::compute::common::aspect_ratio::transfer_aspect_ratio;
 use crate::geometry::{Line, Point, Rect, Size};
 use crate::style::{
     AlignContent, AlignContentKeyword, AlignItems, AlignItemsKeyword, AlignSelf, AvailableSpace, Contain,
@@ -46,6 +47,9 @@ struct FlexItem {
     max_size: Size<Option<f32>>,
     /// The aspect ratio of this item
     aspect_ratio: Option<f32>,
+    /// Whether the item's size in each axis is transferred from the other axis through its aspect ratio into an axis
+    /// that has an automatic minimum (css-sizing-4 §5.1): the item's content in that axis floors it
+    size_has_aspect_ratio_minimum: Size<bool>,
     /// The cross-alignment of this item
     align_self: AlignSelf,
 
@@ -282,10 +286,10 @@ pub fn compute_flexbox_layout(
         .maybe_apply_aspect_ratio(aspect_ratio)
         .maybe_add(box_sizing_adjustment);
     let clamped_style_size = if inputs.sizing_mode == SizingMode::InherentSize {
-        style
-            .size()
-            .maybe_resolve(parent_size, |val, basis| tree.calc(val, basis))
-            .maybe_apply_aspect_ratio(aspect_ratio)
+        // A size transferred into an axis with an automatic minimum is a minimum, not a size (`compute_constants`)
+        let style_size = style.size().maybe_resolve(parent_size, |val, basis| tree.calc(val, basis));
+        transfer_aspect_ratio(&style, style_size, aspect_ratio)
+            .size
             .maybe_add(box_sizing_adjustment)
             .maybe_clamp(min_size, max_size)
     } else {
@@ -301,6 +305,14 @@ pub fn compute_flexbox_layout(
     // The size of the container should be floored by the padding and border
     let styled_based_known_dimensions =
         known_dimensions.or(min_max_definite_size.or(clamped_style_size).maybe_max(padding_border_sum));
+
+    // A size known in one axis transfers through the aspect ratio into the other, unless that axis has an
+    // automatic minimum (css-sizing-4 §5.1); such an axis is sized by its content, floored by the transferred size
+    // (`compute_constants`)
+    let styled_based_known_dimensions =
+        styled_based_known_dimensions.or(transfer_aspect_ratio(&style, styled_based_known_dimensions, aspect_ratio)
+            .size
+            .maybe_clamp(min_size, max_size));
 
     // Short-circuit layout if the container's size is fully determined by the container's size and the run mode
     // is ComputeSize (and thus the container's size is all that we're interested in)
@@ -753,6 +765,22 @@ fn compute_constants(
         bottom: content_box_inset.bottom - border.bottom - scrollbar_gutter.y,
     };
 
+    let min_size = style
+        .min_size()
+        .maybe_resolve(parent_size, |val, basis| tree.calc(val, basis))
+        .maybe_apply_aspect_ratio(aspect_ratio)
+        .maybe_add(box_sizing_adjustment);
+    let max_size = style
+        .max_size()
+        .maybe_resolve(parent_size, |val, basis| tree.calc(val, basis))
+        .maybe_apply_aspect_ratio(aspect_ratio)
+        .maybe_add(box_sizing_adjustment);
+    // An axis whose size is transferred through the aspect ratio and has an automatic minimum (css-sizing-4 §5.1)
+    // is sized by its content, floored by the transferred size
+    let aspect_ratio_minimum =
+        transfer_aspect_ratio(&style, known_dimensions, aspect_ratio).automatic_minimum.maybe_clamp(min_size, max_size);
+    let min_size = min_size.zip_map(aspect_ratio_minimum, |min, ratio_min| ratio_min.or(min));
+
     let node_outer_size = known_dimensions;
     let node_inner_size = node_outer_size.maybe_sub(content_box_inset.sum_axes());
     let known_main_size_is_definite = known_dimensions_are_definite.main(dir);
@@ -775,16 +803,8 @@ fn compute_constants(
         is_balance,
         #[cfg(feature = "flexbox_balance")]
         line_count,
-        min_size: style
-            .min_size()
-            .maybe_resolve(parent_size, |val, basis| tree.calc(val, basis))
-            .maybe_apply_aspect_ratio(aspect_ratio)
-            .maybe_add(box_sizing_adjustment),
-        max_size: style
-            .max_size()
-            .maybe_resolve(parent_size, |val, basis| tree.calc(val, basis))
-            .maybe_apply_aspect_ratio(aspect_ratio)
-            .maybe_add(box_sizing_adjustment),
+        min_size,
+        max_size,
         border,
         gap,
         content_box_inset,
@@ -873,14 +893,16 @@ fn generate_anonymous_flex_items(
             } else {
                 Size::ZERO
             };
+            let style_size =
+                child_style.size().maybe_resolve(percent_resolution_size, |val, basis| tree.calc(val, basis));
+            let size_has_aspect_ratio_minimum = transfer_aspect_ratio(&child_style, style_size, aspect_ratio)
+                .automatic_minimum
+                .map(|size| size.is_some());
             FlexItem {
                 node: child,
                 order: index as u32,
-                size: child_style
-                    .size()
-                    .maybe_resolve(percent_resolution_size, |val, basis| tree.calc(val, basis))
-                    .maybe_apply_aspect_ratio(aspect_ratio)
-                    .maybe_add(box_sizing_adjustment),
+                size: style_size.maybe_apply_aspect_ratio(aspect_ratio).maybe_add(box_sizing_adjustment),
+                size_has_aspect_ratio_minimum,
                 size_style: child_style.size(),
                 min_size: child_style
                     .min_size()
@@ -1254,8 +1276,11 @@ fn determine_flex_base_size(
 
             // 4.5. Automatic Minimum Size of Flex Items
             // https://www.w3.org/TR/css-flexbox-1/#min-size-auto
+            // A main size transferred through the aspect ratio into an axis with an automatic minimum is not a
+            // specified size suggestion: the content floors it (css-sizing-4 §5.1)
+            let specified_main_size = child.size.main(dir).filter(|_| !child.size_has_aspect_ratio_minimum.main(dir));
             let clamped_min_content_size =
-                min_content_main_size.maybe_min(child.size.main(dir)).maybe_min(transferred_max_size.main(dir));
+                min_content_main_size.maybe_min(specified_main_size).maybe_min(transferred_max_size.main(dir));
             clamped_min_content_size.maybe_max(padding_border_axes_sums.main(dir))
         });
 
@@ -2094,6 +2119,14 @@ fn determine_hypothetical_cross_size(
             _ => child_available_cross,
         };
 
+        // A cross size transferred from the item's main size through the aspect ratio into an axis with an automatic
+        // minimum is floored by the item's content (css-sizing-4 §5.1), so the item is measured too. In a row the
+        // height is transferred from the used width below; in a column the width from the height, which is not flexed
+        // yet.
+        let ratio_minimum_cross = child_cross.filter(|_| child.size_has_aspect_ratio_minimum.cross(constants.dir));
+        let child_cross = if ratio_minimum_cross.is_some() { None } else { child_cross };
+        let ratio_minimum_cross = ratio_minimum_cross.filter(|_| !constants.is_row);
+
         // In a row, an item with a preferred aspect ratio and an automatic height takes the height transferred from
         // its used width through the ratio (https://www.w3.org/TR/css-sizing-4/#aspect-ratio-size-transfers): this step
         // lays the item out "with the used main size", which is definite by now. The ratio applies to the box named by
@@ -2143,6 +2176,7 @@ fn determine_hypothetical_cross_size(
             )
             .size
             .get_abs(constants.dir.cross_axis())
+            .maybe_max(ratio_minimum_cross)
             .maybe_clamp(transferred_min_cross, transferred_max_cross)
             .max(padding_border_sum)
         });
