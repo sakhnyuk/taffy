@@ -1,0 +1,23 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <script src="../../scripts/gentest/test_helper.js"></script>
+  <link rel="stylesheet" type="text/css" href="../../scripts/gentest/test_base_style.css">
+  <title>
+    As aspect_ratio_flex_row_grow_auto_height, with a child in one item
+  </title>
+</head>
+<body>
+
+<div id="test-root" style="flex-direction: column; width: 390px; padding: 16px;">
+  <div style="gap: 8px;">
+    <div style="flex: 1 1 0px; aspect-ratio: 1;">
+      <div style="width: 10px; height: 10px;"></div>
+    </div>
+    <div style="flex: 1 1 0px; aspect-ratio: 1;"></div>
+    <div style="flex: 1 1 0px; aspect-ratio: 1;"></div>
+  </div>
+</div>
+
+</body>
+</html>

@@ -1,0 +1,17 @@
+<test name="aspect_ratio_flex_row_grow_padding_floor__border_box_ltr" use-rounding="true">
+  <viewport width="max-content" height="max-content"/>
+  <input>
+    <div direction="ltr" position="absolute" flex-direction="column" width="100px">
+      <div direction="ltr" position="relative">
+        <div direction="ltr" position="relative" flex-grow="1" min-width="0px" aspect-ratio="4" padding-top="40px"/>
+      </div>
+    </div>
+  </input>
+  <expectations>
+    <node x="0" y="0" width="100" height="40">
+      <node x="0" y="0" width="100" height="40">
+        <node x="0" y="0" width="100" height="40"/>
+      </node>
+    </node>
+  </expectations>
+</test>

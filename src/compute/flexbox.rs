@@ -2054,7 +2054,34 @@ fn determine_hypothetical_cross_size(
             _ => child_available_cross,
         };
 
-        let child_inner_cross = child_cross.unwrap_or_else(|| {
+        // In a row, an item with a preferred aspect ratio and an automatic height takes the height transferred from
+        // its used width through the ratio (https://www.w3.org/TR/css-sizing-4/#aspect-ratio-size-transfers): this step
+        // lays the item out "with the used main size", which is definite by now. The ratio applies to the box named by
+        // `box-sizing`. In a column the cross size is the width, which is resolved before the heights are flexed, so
+        // it is not transferred from them (this matches Chrome).
+        // Gentest: aspect_ratio_flex_row_grow_auto_height.html, aspect_ratio_flex_column_grow_auto_width.html
+        let ratio_cross = match (child_cross, child.aspect_ratio) {
+            (None, Some(ratio)) if constants.is_row && !child.size_style.cross(constants.dir).is_sizing_keyword() => {
+                let box_sizing_adjustment = child.box_sizing_adjustment(&tree.get_flexbox_child_style(child.node));
+                let main = (child.target_size.main(constants.dir) - box_sizing_adjustment.main(constants.dir)).max(0.0);
+                Some(main / ratio + box_sizing_adjustment.cross(constants.dir))
+            }
+            _ => None,
+        };
+
+        // With an automatic minimum cross size, the item is at least as large as its content in that axis (unless it
+        // is a scroll container), so content taller than the ratio's size does not overflow the item
+        // (https://www.w3.org/TR/css-sizing-4/#aspect-ratio-minimum)
+        let ratio_content_floor_needed =
+            ratio_cross.is_some() && child.min_size.cross(constants.dir).is_none() && !child.is_scroll_container();
+
+        let child_inner_cross = if let (Some(ratio_cross), false) = (ratio_cross, ratio_content_floor_needed) {
+            Some(ratio_cross.maybe_clamp(transferred_min_cross, transferred_max_cross).max(padding_border_sum))
+        } else {
+            child_cross
+        };
+
+        let child_inner_cross = child_inner_cross.unwrap_or_else(|| {
             tree.compute_child_layout(
                 child.node,
                 LayoutInput {
@@ -2079,6 +2106,13 @@ fn determine_hypothetical_cross_size(
             .maybe_clamp(transferred_min_cross, transferred_max_cross)
             .max(padding_border_sum)
         });
+        let child_inner_cross = match ratio_cross {
+            Some(ratio_cross) if ratio_content_floor_needed => ratio_cross
+                .max(child_inner_cross)
+                .maybe_clamp(transferred_min_cross, transferred_max_cross)
+                .max(padding_border_sum),
+            _ => child_inner_cross,
+        };
         let child_outer_cross = child_inner_cross + child.margin.cross_axis_sum(constants.dir);
 
         child.hypothetical_inner_size.set_cross(constants.dir, child_inner_cross);

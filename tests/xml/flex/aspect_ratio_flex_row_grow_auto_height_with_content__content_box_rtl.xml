@@ -1,0 +1,25 @@
+<test name="aspect_ratio_flex_row_grow_auto_height_with_content__content_box_rtl" use-rounding="true">
+  <viewport width="max-content" height="max-content"/>
+  <input>
+    <div box-sizing="content-box" direction="rtl" position="absolute" flex-direction="column" width="390px" padding-top="16px" padding-left="16px" padding-bottom="16px" padding-right="16px">
+      <div box-sizing="content-box" direction="rtl" position="relative" row-gap="8px" column-gap="8px">
+        <div box-sizing="content-box" direction="rtl" position="relative" flex-grow="1" flex-basis="0px" aspect-ratio="1">
+          <div box-sizing="content-box" direction="rtl" position="relative" width="10px" height="10px"/>
+        </div>
+        <div box-sizing="content-box" direction="rtl" position="relative" flex-grow="1" flex-basis="0px" aspect-ratio="1"/>
+        <div box-sizing="content-box" direction="rtl" position="relative" flex-grow="1" flex-basis="0px" aspect-ratio="1"/>
+      </div>
+    </div>
+  </input>
+  <expectations>
+    <node x="0" y="0" width="422" height="157">
+      <node x="16" y="16" width="390" height="125">
+        <node x="265" y="0" width="125" height="125">
+          <node x="115" y="0" width="10" height="10"/>
+        </node>
+        <node x="133" y="0" width="124" height="125"/>
+        <node x="0" y="0" width="125" height="125"/>
+      </node>
+    </node>
+  </expectations>
+</test>

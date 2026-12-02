@@ -1,0 +1,19 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <script src="../../scripts/gentest/test_helper.js"></script>
+  <link rel="stylesheet" type="text/css" href="../../scripts/gentest/test_base_style.css">
+  <title>
+    A row without a height: an item with flex-basis auto grows, then takes its height from aspect-ratio
+  </title>
+</head>
+<body>
+
+<div id="test-root" style="flex-direction: column; width: 390px;">
+  <div>
+    <div style="flex-grow: 1; aspect-ratio: 1;"></div>
+  </div>
+</div>
+
+</body>
+</html>

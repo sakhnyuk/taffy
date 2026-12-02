@@ -10780,6 +10780,26 @@ mod flex {
     }
 
     #[test]
+    fn aspect_ratio_flex_column_grow_auto_width__border_box_ltr() {
+        crate::run_xml_test("flex", "aspect_ratio_flex_column_grow_auto_width__border_box_ltr");
+    }
+
+    #[test]
+    fn aspect_ratio_flex_column_grow_auto_width__content_box_ltr() {
+        crate::run_xml_test("flex", "aspect_ratio_flex_column_grow_auto_width__content_box_ltr");
+    }
+
+    #[test]
+    fn aspect_ratio_flex_column_grow_auto_width__border_box_rtl() {
+        crate::run_xml_test("flex", "aspect_ratio_flex_column_grow_auto_width__border_box_rtl");
+    }
+
+    #[test]
+    fn aspect_ratio_flex_column_grow_auto_width__content_box_rtl() {
+        crate::run_xml_test("flex", "aspect_ratio_flex_column_grow_auto_width__content_box_rtl");
+    }
+
+    #[test]
     fn aspect_ratio_flex_column_stretch_fill_height__border_box_ltr() {
         crate::run_xml_test("flex", "aspect_ratio_flex_column_stretch_fill_height__border_box_ltr");
     }
@@ -11000,6 +11020,198 @@ mod flex {
     }
 
     #[test]
+    fn aspect_ratio_flex_row_grow_auto_height__border_box_ltr() {
+        crate::run_xml_test("flex", "aspect_ratio_flex_row_grow_auto_height__border_box_ltr");
+    }
+
+    #[test]
+    fn aspect_ratio_flex_row_grow_auto_height__content_box_ltr() {
+        crate::run_xml_test("flex", "aspect_ratio_flex_row_grow_auto_height__content_box_ltr");
+    }
+
+    #[test]
+    fn aspect_ratio_flex_row_grow_auto_height__border_box_rtl() {
+        crate::run_xml_test("flex", "aspect_ratio_flex_row_grow_auto_height__border_box_rtl");
+    }
+
+    #[test]
+    fn aspect_ratio_flex_row_grow_auto_height__content_box_rtl() {
+        crate::run_xml_test("flex", "aspect_ratio_flex_row_grow_auto_height__content_box_rtl");
+    }
+
+    #[test]
+    fn aspect_ratio_flex_row_grow_auto_height_with_content__border_box_ltr() {
+        crate::run_xml_test("flex", "aspect_ratio_flex_row_grow_auto_height_with_content__border_box_ltr");
+    }
+
+    #[test]
+    fn aspect_ratio_flex_row_grow_auto_height_with_content__content_box_ltr() {
+        crate::run_xml_test("flex", "aspect_ratio_flex_row_grow_auto_height_with_content__content_box_ltr");
+    }
+
+    #[test]
+    fn aspect_ratio_flex_row_grow_auto_height_with_content__border_box_rtl() {
+        crate::run_xml_test("flex", "aspect_ratio_flex_row_grow_auto_height_with_content__border_box_rtl");
+    }
+
+    #[test]
+    fn aspect_ratio_flex_row_grow_auto_height_with_content__content_box_rtl() {
+        crate::run_xml_test("flex", "aspect_ratio_flex_row_grow_auto_height_with_content__content_box_rtl");
+    }
+
+    #[test]
+    fn aspect_ratio_flex_row_grow_content_taller_than_ratio__border_box_ltr() {
+        crate::run_xml_test("flex", "aspect_ratio_flex_row_grow_content_taller_than_ratio__border_box_ltr");
+    }
+
+    #[test]
+    fn aspect_ratio_flex_row_grow_content_taller_than_ratio__content_box_ltr() {
+        crate::run_xml_test("flex", "aspect_ratio_flex_row_grow_content_taller_than_ratio__content_box_ltr");
+    }
+
+    #[test]
+    fn aspect_ratio_flex_row_grow_content_taller_than_ratio__border_box_rtl() {
+        crate::run_xml_test("flex", "aspect_ratio_flex_row_grow_content_taller_than_ratio__border_box_rtl");
+    }
+
+    #[test]
+    fn aspect_ratio_flex_row_grow_content_taller_than_ratio__content_box_rtl() {
+        crate::run_xml_test("flex", "aspect_ratio_flex_row_grow_content_taller_than_ratio__content_box_rtl");
+    }
+
+    #[test]
+    fn aspect_ratio_flex_row_grow_content_taller_than_ratio_min_height_0__border_box_ltr() {
+        crate::run_xml_test(
+            "flex",
+            "aspect_ratio_flex_row_grow_content_taller_than_ratio_min_height_0__border_box_ltr",
+        );
+    }
+
+    #[test]
+    fn aspect_ratio_flex_row_grow_content_taller_than_ratio_min_height_0__content_box_ltr() {
+        crate::run_xml_test(
+            "flex",
+            "aspect_ratio_flex_row_grow_content_taller_than_ratio_min_height_0__content_box_ltr",
+        );
+    }
+
+    #[test]
+    fn aspect_ratio_flex_row_grow_content_taller_than_ratio_min_height_0__border_box_rtl() {
+        crate::run_xml_test(
+            "flex",
+            "aspect_ratio_flex_row_grow_content_taller_than_ratio_min_height_0__border_box_rtl",
+        );
+    }
+
+    #[test]
+    fn aspect_ratio_flex_row_grow_content_taller_than_ratio_min_height_0__content_box_rtl() {
+        crate::run_xml_test(
+            "flex",
+            "aspect_ratio_flex_row_grow_content_taller_than_ratio_min_height_0__content_box_rtl",
+        );
+    }
+
+    #[test]
+    fn aspect_ratio_flex_row_grow_definite_height_align_start__border_box_ltr() {
+        crate::run_xml_test("flex", "aspect_ratio_flex_row_grow_definite_height_align_start__border_box_ltr");
+    }
+
+    #[test]
+    fn aspect_ratio_flex_row_grow_definite_height_align_start__content_box_ltr() {
+        crate::run_xml_test("flex", "aspect_ratio_flex_row_grow_definite_height_align_start__content_box_ltr");
+    }
+
+    #[test]
+    fn aspect_ratio_flex_row_grow_definite_height_align_start__border_box_rtl() {
+        crate::run_xml_test("flex", "aspect_ratio_flex_row_grow_definite_height_align_start__border_box_rtl");
+    }
+
+    #[test]
+    fn aspect_ratio_flex_row_grow_definite_height_align_start__content_box_rtl() {
+        crate::run_xml_test("flex", "aspect_ratio_flex_row_grow_definite_height_align_start__content_box_rtl");
+    }
+
+    #[test]
+    fn aspect_ratio_flex_row_grow_flex_basis_auto__border_box_ltr() {
+        crate::run_xml_test("flex", "aspect_ratio_flex_row_grow_flex_basis_auto__border_box_ltr");
+    }
+
+    #[test]
+    fn aspect_ratio_flex_row_grow_flex_basis_auto__content_box_ltr() {
+        crate::run_xml_test("flex", "aspect_ratio_flex_row_grow_flex_basis_auto__content_box_ltr");
+    }
+
+    #[test]
+    fn aspect_ratio_flex_row_grow_flex_basis_auto__border_box_rtl() {
+        crate::run_xml_test("flex", "aspect_ratio_flex_row_grow_flex_basis_auto__border_box_rtl");
+    }
+
+    #[test]
+    fn aspect_ratio_flex_row_grow_flex_basis_auto__content_box_rtl() {
+        crate::run_xml_test("flex", "aspect_ratio_flex_row_grow_flex_basis_auto__content_box_rtl");
+    }
+
+    #[test]
+    fn aspect_ratio_flex_row_grow_max_height__border_box_ltr() {
+        crate::run_xml_test("flex", "aspect_ratio_flex_row_grow_max_height__border_box_ltr");
+    }
+
+    #[test]
+    fn aspect_ratio_flex_row_grow_max_height__content_box_ltr() {
+        crate::run_xml_test("flex", "aspect_ratio_flex_row_grow_max_height__content_box_ltr");
+    }
+
+    #[test]
+    fn aspect_ratio_flex_row_grow_max_height__border_box_rtl() {
+        crate::run_xml_test("flex", "aspect_ratio_flex_row_grow_max_height__border_box_rtl");
+    }
+
+    #[test]
+    fn aspect_ratio_flex_row_grow_max_height__content_box_rtl() {
+        crate::run_xml_test("flex", "aspect_ratio_flex_row_grow_max_height__content_box_rtl");
+    }
+
+    #[test]
+    fn aspect_ratio_flex_row_grow_padding__border_box_ltr() {
+        crate::run_xml_test("flex", "aspect_ratio_flex_row_grow_padding__border_box_ltr");
+    }
+
+    #[test]
+    fn aspect_ratio_flex_row_grow_padding__content_box_ltr() {
+        crate::run_xml_test("flex", "aspect_ratio_flex_row_grow_padding__content_box_ltr");
+    }
+
+    #[test]
+    fn aspect_ratio_flex_row_grow_padding__border_box_rtl() {
+        crate::run_xml_test("flex", "aspect_ratio_flex_row_grow_padding__border_box_rtl");
+    }
+
+    #[test]
+    fn aspect_ratio_flex_row_grow_padding__content_box_rtl() {
+        crate::run_xml_test("flex", "aspect_ratio_flex_row_grow_padding__content_box_rtl");
+    }
+
+    #[test]
+    fn aspect_ratio_flex_row_grow_padding_floor__border_box_ltr() {
+        crate::run_xml_test("flex", "aspect_ratio_flex_row_grow_padding_floor__border_box_ltr");
+    }
+
+    #[test]
+    fn aspect_ratio_flex_row_grow_padding_floor__content_box_ltr() {
+        crate::run_xml_test("flex", "aspect_ratio_flex_row_grow_padding_floor__content_box_ltr");
+    }
+
+    #[test]
+    fn aspect_ratio_flex_row_grow_padding_floor__border_box_rtl() {
+        crate::run_xml_test("flex", "aspect_ratio_flex_row_grow_padding_floor__border_box_rtl");
+    }
+
+    #[test]
+    fn aspect_ratio_flex_row_grow_padding_floor__content_box_rtl() {
+        crate::run_xml_test("flex", "aspect_ratio_flex_row_grow_padding_floor__content_box_rtl");
+    }
+
+    #[test]
     fn aspect_ratio_flex_row_stretch_fill_height__border_box_ltr() {
         crate::run_xml_test("flex", "aspect_ratio_flex_row_stretch_fill_height__border_box_ltr");
     }
@@ -11077,6 +11289,26 @@ mod flex {
     #[test]
     fn aspect_ratio_flex_row_stretch_fill_width__content_box_rtl() {
         crate::run_xml_test("flex", "aspect_ratio_flex_row_stretch_fill_width__content_box_rtl");
+    }
+
+    #[test]
+    fn aspect_ratio_flex_row_wrap_grow_auto_height__border_box_ltr() {
+        crate::run_xml_test("flex", "aspect_ratio_flex_row_wrap_grow_auto_height__border_box_ltr");
+    }
+
+    #[test]
+    fn aspect_ratio_flex_row_wrap_grow_auto_height__content_box_ltr() {
+        crate::run_xml_test("flex", "aspect_ratio_flex_row_wrap_grow_auto_height__content_box_ltr");
+    }
+
+    #[test]
+    fn aspect_ratio_flex_row_wrap_grow_auto_height__border_box_rtl() {
+        crate::run_xml_test("flex", "aspect_ratio_flex_row_wrap_grow_auto_height__border_box_rtl");
+    }
+
+    #[test]
+    fn aspect_ratio_flex_row_wrap_grow_auto_height__content_box_rtl() {
+        crate::run_xml_test("flex", "aspect_ratio_flex_row_wrap_grow_auto_height__content_box_rtl");
     }
 
     #[cfg(feature = "flexbox_balance")]

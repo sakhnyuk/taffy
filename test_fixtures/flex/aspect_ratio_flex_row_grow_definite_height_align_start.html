@@ -1,0 +1,19 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <script src="../../scripts/gentest/test_helper.js"></script>
+  <link rel="stylesheet" type="text/css" href="../../scripts/gentest/test_base_style.css">
+  <title>
+    A row with a height: a growing item that is not stretched takes its height from aspect-ratio
+  </title>
+</head>
+<body>
+
+<div id="test-root" style="flex-direction: column; width: 390px;">
+  <div style="height: 200px;">
+    <div style="flex: 1 1 0px; aspect-ratio: 2; align-self: flex-start;"></div>
+  </div>
+</div>
+
+</body>
+</html>
