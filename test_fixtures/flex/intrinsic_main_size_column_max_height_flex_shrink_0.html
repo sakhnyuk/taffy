@@ -1,0 +1,19 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <script src="../../scripts/gentest/test_helper.js"></script>
+  <link rel="stylesheet" type="text/css" href="../../scripts/gentest/test_base_style.css">
+  <title>
+    A column without a height: an inflexible item with height above max-height contributes its max-height
+  </title>
+</head>
+<body>
+
+<div id="test-root" style="flex-direction: column; width: 390px;">
+  <div style="flex-direction: column;">
+    <div style="height: 40px; max-height: 24px; flex-shrink: 0;"></div>
+  </div>
+</div>
+
+</body>
+</html>

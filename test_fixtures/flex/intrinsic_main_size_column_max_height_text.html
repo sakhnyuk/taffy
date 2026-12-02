@@ -1,0 +1,17 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <script src="../../scripts/gentest/test_helper.js"></script>
+  <link rel="stylesheet" type="text/css" href="../../scripts/gentest/test_base_style.css">
+  <title>
+    A column without a height: a text item with max-height contributes its max-height (issue 1424)
+  </title>
+</head>
+<body>
+
+<div id="test-root" style="flex-direction: column; width: 100px;">
+  <div style="max-height: 30px; overflow: hidden;">HH&#8203;HH&#8203;HH&#8203;HH&#8203;HH&#8203;HH&#8203;HH&#8203;HH&#8203;HH&#8203;HH&#8203;HH&#8203;HH&#8203;HH&#8203;HH&#8203;HH&#8203;HH&#8203;HH&#8203;HH&#8203;HH&#8203;HH</div>
+</div>
+
+</body>
+</html>

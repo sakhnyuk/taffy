@@ -1,0 +1,17 @@
+<test name="intrinsic_main_size_row_max_width_flex_shrink_0__border_box_ltr" use-rounding="true">
+  <viewport width="max-content" height="max-content"/>
+  <input>
+    <div direction="ltr" position="absolute" flex-direction="column" align-items="flex-start" width="390px">
+      <div direction="ltr" position="relative">
+        <div direction="ltr" position="relative" flex-shrink="0" width="40px" height="10px" max-width="24px"/>
+      </div>
+    </div>
+  </input>
+  <expectations>
+    <node x="0" y="0" width="390" height="10">
+      <node x="0" y="0" width="24" height="10">
+        <node x="0" y="0" width="24" height="10"/>
+      </node>
+    </node>
+  </expectations>
+</test>

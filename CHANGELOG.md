@@ -6,6 +6,7 @@
 
 - Flexbox: a row item with `aspect-ratio` and an automatic height takes its hypothetical height from its flexed width, so a row of `flex: 1; aspect-ratio: 1` items without a height is no longer 0 high (#804).
 - Flexbox: a column without a height is sized from its items' hypothetical main sizes, as browsers do, so a `flex: 1` item with a `height` no longer keeps the column open (#1299).
+- Flexbox: an item's contribution to its container's intrinsic main size is clamped by its flex base size and then by its min/max main size, so an inflexible item larger than its `max-height`/`max-width` (or a scroll container with one) no longer sizes the container to its full size (#1424).
 
 ## 0.16.1
 

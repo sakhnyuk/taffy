@@ -1483,12 +1483,17 @@ fn determine_container_main_size(
         match available_space.main(dir) {
             AvailableSpace::Definite(main_axis_available_space) => {
                 let main_axis_gap = constants.gap.main(constants.dir);
+                // The flex base size clamped by the max size and then by the min size (which wins over the max size)
+                // Gentest: intrinsic_main_size_row_max_width_flex_shrink_0.html
                 let item_main_length = |child: &FlexItem| {
                     if constants.is_column {
                         return column_item_main_length(child, constants.dir);
                     }
                     let padding_border_sum = (child.padding + child.border).main_axis_sum(constants.dir);
-                    (child.flex_basis.maybe_max(child.min_size.main(constants.dir))
+                    (child
+                        .flex_basis
+                        .maybe_min(child.max_size.main(constants.dir))
+                        .maybe_max(child.min_size.main(constants.dir))
                         + child.margin.main_axis_sum(constants.dir))
                     .max(padding_border_sum)
                 };
@@ -1572,7 +1577,10 @@ fn determine_container_main_size(
                             .iter()
                             .map(|child| {
                                 let padding_border_sum = (child.padding + child.border).main_axis_sum(constants.dir);
-                                (child.flex_basis.maybe_max(child.min_size.main(constants.dir))
+                                (child
+                                    .flex_basis
+                                    .maybe_min(child.max_size.main(constants.dir))
+                                    .maybe_max(child.min_size.main(constants.dir))
                                     + child.margin.main_axis_sum(constants.dir))
                                 .max(padding_border_sum)
                             })
@@ -1616,15 +1624,29 @@ fn determine_container_main_size(
                         let max_main_size =
                             style_max.maybe_min(flex_basis_max).or(flex_basis_max).unwrap_or(f32::INFINITY);
 
+                        // The contribution is clamped by the flex base size first and then by the item's min and max
+                        // main sizes, where the min size wins over the max size: an inflexible item with `height: 40px;
+                        // max-height: 24px` contributes 24, not 40.
+                        // Spec: https://www.w3.org/TR/css-flexbox-1/#intrinsic-item-contributions
+                        // Gentest: intrinsic_main_size_column_max_height_flex_shrink_0.html
+                        let style_min_main_size = style_min
+                            .map_or(item.resolved_minimum_main_size, |min| min.max(item.resolved_minimum_main_size));
+                        let clamp = |size: f32| {
+                            size.maybe_min(flex_basis_max)
+                                .maybe_max(flex_basis_min)
+                                .maybe_min(style_max)
+                                .max(style_min_main_size)
+                        };
+
                         let content_contribution = match (min_main_size, style_preferred, max_main_size) {
                             // If the clamping values are such that max <= min, then we can avoid the expensive step of computing the content size
                             // as we know that the clamping values will override it anyway
-                            (min, Some(pref), max) if max <= min || max <= pref => pref.min(max).max(min) + margin_sum,
-                            (min, _, max) if max <= min => min + margin_sum,
+                            (min, Some(pref), max) if max <= min || max <= pref => clamp(pref) + margin_sum,
+                            (min, _, max) if max <= min => clamp(min) + margin_sum,
 
                             // Else compute the min- or -max content size and apply the full formula for computing the
                             // min- or max- content contribution
-                            _ if item.is_scroll_container() => item.flex_basis + margin_sum,
+                            _ if item.is_scroll_container() => clamp(item.flex_basis) + margin_sum,
 
                             // If the item has a definite preferred main size then that is its content
                             // contribution (an inherent-size measure of the item would return it), floored
