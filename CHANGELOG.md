@@ -1,5 +1,11 @@
 # Changelog
 
+## Unreleased
+
+### Fixed
+
+- Flexbox: an item's contribution to its container's intrinsic main size is clamped by its flex base size and then by its min/max main size, so an inflexible item larger than its `max-height`/`max-width` (or a scroll container with one) no longer sizes the container to its full size (#1424).
+
 ## 0.16.1
 
 ### Fixed
