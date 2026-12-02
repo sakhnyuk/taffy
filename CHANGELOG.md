@@ -1,5 +1,11 @@
 # Changelog
 
+## Unreleased
+
+### Fixed
+
+- Block, flexbox: a box whose size in one axis is transferred from the other through `aspect-ratio` is at least as large as its content in that axis when its `min-*` is `auto` and it is not a scroll container (css-sizing-4 automatic minimum size): a box with a width and `aspect-ratio` grows to taller content, and a box with a height to its min-content width, instead of overflowing. This holds for the box's own size and when a block parent or a flex container sizes it as an item.
+
 ## 0.16.1
 
 ### Fixed

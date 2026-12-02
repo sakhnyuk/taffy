@@ -230,12 +230,13 @@ fn compute_in_flow_root_layout(
                 .maybe_resolve(parent_size, |val, basis| tree.calc(val, basis))
                 .maybe_apply_aspect_ratio(aspect_ratio)
                 .maybe_add(box_sizing_adjustment);
-            let clamped_style_size = style
-                .size()
-                .maybe_resolve(parent_size, |val, basis| tree.calc(val, basis))
-                .maybe_apply_aspect_ratio(aspect_ratio)
-                .maybe_add(box_sizing_adjustment)
-                .maybe_clamp(min_size, max_size);
+            // A size transferred into an axis with an automatic minimum is left to the block algorithm
+            let style_size = style.size().maybe_resolve(parent_size, |val, basis| tree.calc(val, basis));
+            let clamped_style_size =
+                crate::compute::common::aspect_ratio::transfer_aspect_ratio(&style, style_size, aspect_ratio)
+                    .size
+                    .maybe_add(box_sizing_adjustment)
+                    .maybe_clamp(min_size, max_size);
 
             // If both min and max in a given axis are set and max <= min then this determines the size in that axis
             let min_max_definite_size = min_size.zip_map(max_size, |min, max| match (min, max) {
