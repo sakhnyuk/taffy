@@ -1,0 +1,13 @@
+<test name="aspect_ratio_flex_automatic_min_main_size_column_padding__content_box_ltr" use-rounding="true">
+  <viewport width="max-content" height="max-content"/>
+  <input>
+    <div box-sizing="content-box" direction="ltr" position="absolute" flex-direction="column" align-items="flex-start" width="300px" height="100px">
+      <div direction="ltr" position="relative" flex-grow="1" aspect-ratio="0.25" padding-left="40px"/>
+    </div>
+  </input>
+  <expectations>
+    <node x="0" y="0" width="300" height="100">
+      <node x="0" y="0" width="40" height="160"/>
+    </node>
+  </expectations>
+</test>

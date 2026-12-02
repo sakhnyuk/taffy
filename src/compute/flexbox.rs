@@ -1096,7 +1096,8 @@ fn determine_flex_base_size(
             ckd
         };
 
-        let box_sizing_adjustment = child.box_sizing_adjustment(&child_style).main(dir);
+        let box_sizing_adjustments = child.box_sizing_adjustment(&child_style);
+        let box_sizing_adjustment = box_sizing_adjustments.main(dir);
         // Percentage flex basis values resolve against the container's inner main size, but only
         // if that size is definite. A known main size which is derived from the container's own
         // content is treated as indefinite here.
@@ -1274,13 +1275,43 @@ fn determine_flex_base_size(
                 )
             };
 
+            // The min-content size of an item with a preferred aspect ratio includes the size transferred through
+            // the ratio from its cross size (css-sizing-4 §5): its definite cross size; else, in a column, its width,
+            // which is resolved before the heights; else, in a row, the height of its padding and border (as Chrome,
+            // which does not transfer a height taken from the item's content). The ratio applies to the box named by
+            // `box-sizing`.
+            let ratio_main_size = child.aspect_ratio.map(|ratio| {
+                let cross = child_known_dimensions.cross(dir).filter(|_| child_cross_size_is_definite);
+                let cross = match cross {
+                    Some(cross) => cross,
+                    None if constants.is_column => tree
+                        .measure_child_size(
+                            child.node,
+                            Size::NONE,
+                            child_parent_size,
+                            Size { width: cross_axis_available_space, height: AvailableSpace::MaxContent },
+                            SizingMode::ContentSize,
+                            dir.cross_axis(),
+                            Line::FALSE,
+                        )
+                        .maybe_clamp(child.min_size.cross(dir), child.max_size.cross(dir)),
+                    None => 0.0,
+                }
+                .max(padding_border_axes_sums.cross(dir).unwrap_or(0.0));
+                let cross = (cross - box_sizing_adjustments.cross(dir)).max(0.0);
+                let main = if constants.is_row { cross * ratio } else { cross / ratio };
+                main + box_sizing_adjustments.main(dir)
+            });
+
             // 4.5. Automatic Minimum Size of Flex Items
             // https://www.w3.org/TR/css-flexbox-1/#min-size-auto
             // A main size transferred through the aspect ratio into an axis with an automatic minimum is not a
             // specified size suggestion: the content floors it (css-sizing-4 §5.1)
             let specified_main_size = child.size.main(dir).filter(|_| !child.size_has_aspect_ratio_minimum.main(dir));
-            let clamped_min_content_size =
-                min_content_main_size.maybe_min(specified_main_size).maybe_min(transferred_max_size.main(dir));
+            let clamped_min_content_size = min_content_main_size
+                .maybe_max(ratio_main_size)
+                .maybe_min(specified_main_size)
+                .maybe_min(transferred_max_size.main(dir));
             clamped_min_content_size.maybe_max(padding_border_axes_sums.main(dir))
         });
 

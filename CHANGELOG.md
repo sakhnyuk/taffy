@@ -9,6 +9,7 @@
 - Flexbox: an item's contribution to its container's intrinsic main size is clamped by its flex base size and then by its min/max main size, so an inflexible item larger than its `max-height`/`max-width` (or a scroll container with one) no longer sizes the container to its full size (#1424).
 - Flexbox: a stretched item's cross size and a flex container's known main size are floored by its padding and border, so a container stretched to a line smaller than its padding is no longer smaller than its padding.
 - Block, flexbox: a box whose size in one axis is transferred from the other through `aspect-ratio` is at least as large as its content in that axis when its `min-*` is `auto` and it is not a scroll container (css-sizing-4 automatic minimum size): a box with a width and `aspect-ratio` grows to taller content, and a box with a height to its min-content width, instead of overflowing. This holds for the box's own size and when a block parent or a flex container sizes it as an item.
+- Flexbox: the automatic minimum main size of an item with `aspect-ratio` includes the size transferred through the ratio from its cross size (its definite cross size; in a column its width; in a row the height of its padding and border), as browsers do: an item with a `height` and `aspect-ratio` in a narrower row no longer shrinks below the width its height gives.
 
 ## 0.16.1
 
