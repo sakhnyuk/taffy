@@ -1484,6 +1484,9 @@ fn determine_container_main_size(
             AvailableSpace::Definite(main_axis_available_space) => {
                 let main_axis_gap = constants.gap.main(constants.dir);
                 let item_main_length = |child: &FlexItem| {
+                    if constants.is_column {
+                        return column_item_main_length(child, constants.dir);
+                    }
                     let padding_border_sum = (child.padding + child.border).main_axis_sum(constants.dir);
                     (child.flex_basis.maybe_max(child.min_size.main(constants.dir))
                         + child.margin.main_axis_sum(constants.dir))
@@ -1537,6 +1540,28 @@ fn determine_container_main_size(
 
                 if lines.len() > 1 { f32_max(size, main_axis_available_space) } else { size }
             }
+            // A column's intrinsic height is the sum of its items' outer hypothetical main sizes (their flex base
+            // sizes clamped by their min and max sizes, where `min-height: auto` is the automatic minimum) on its
+            // longest line. This is what Chrome and Firefox do, rather than the "intrinsic main size" algorithm of
+            // css-flexbox-1 §9.9.1, which would let an item's `height` grow the column beyond its flex base size:
+            // a `flex: 1 1 0px; height: 48px` item in a column without a height is 0 high, as is the column.
+            //
+            // Spec: https://www.w3.org/TR/css-flexbox-1/#intrinsic-main-sizes
+            // Issue: https://github.com/DioxusLabs/taffy/issues/1299 (case 2)
+            // Gentest: flex_column_auto_height_grow_with_height.html
+            AvailableSpace::MinContent | AvailableSpace::MaxContent if constants.is_column => {
+                let longest_line_length: f32 = lines
+                    .iter()
+                    .map(|line| {
+                        let line_main_axis_gap = sum_axis_gaps(constants.gap.main(constants.dir), line.items.len());
+                        let total_size =
+                            line.items.iter().map(|child| column_item_main_length(child, constants.dir)).sum::<f32>();
+                        total_size + line_main_axis_gap
+                    })
+                    .max_by(|a, b| a.total_cmp(b))
+                    .unwrap_or(0.0);
+                longest_line_length + main_content_box_inset
+            }
             AvailableSpace::MinContent if constants.is_wrap => {
                 let longest_line_length: f32 = lines
                     .iter()
@@ -1573,19 +1598,13 @@ fn determine_container_main_size(
 
                         // The spec seems a bit unclear on this point (my initial reading was that the `.maybe_max(style_preferred)` should
                         // not be included here), however for row containers this matches both Chrome and Firefox as of 9th March 2023.
-                        // For column containers the flex base size alone is the clamping basis (as the spec says): a column item's
-                        // `height` must not inflate the container's max-content size beyond the item's flex-basis.
+                        // (Column containers don't reach this branch: see the branch above.)
                         //
                         // Spec: https://www.w3.org/TR/css-flexbox-1/#intrinsic-item-contributions
                         // Spec modification: https://www.w3.org/TR/css-flexbox-1/#change-2016-max-contribution
                         // Issue: https://github.com/w3c/csswg-drafts/issues/1435
                         // Gentest: padding_border_overrides_size_flex_basis_0.html
-                        // Gentest: blockflex_min_content_ignores_own_height_as_percentage_basis.html
-                        let clamping_basis = if constants.is_row {
-                            Some(item.flex_basis).maybe_max(style_preferred)
-                        } else {
-                            Some(item.flex_basis)
-                        };
+                        let clamping_basis = Some(item.flex_basis).maybe_max(style_preferred);
                         let flex_basis_min = clamping_basis.filter(|_| item.flex_shrink == 0.0);
                         let flex_basis_max = clamping_basis.filter(|_| item.flex_grow == 0.0);
 
@@ -1615,12 +1634,7 @@ fn determine_container_main_size(
                                 let item_pb_main = item.padding.main_axis_sum(constants.dir)
                                     + item.border.main_axis_sum(constants.dir);
                                 let inner_main_size = pref.max(item_pb_main);
-                                if constants.is_row {
-                                    (inner_main_size + margin_sum).maybe_clamp(style_min, style_max)
-                                } else {
-                                    (inner_main_size.max(item.flex_basis) + margin_sum)
-                                        .maybe_clamp(style_min, style_max)
-                                }
+                                (inner_main_size + margin_sum).maybe_clamp(style_min, style_max)
                             }
 
                             _ => {
@@ -1686,24 +1700,8 @@ fn determine_container_main_size(
 
                                 let inner_main_size = measured_main_size.maybe_max(transferred_main_size);
 
-                                // This is somewhat bizarre in that it's asymmetrical depending whether the flex container is a column or a row.
-                                //
-                                // I *think* this might relate to https://drafts.csswg.org/css-flexbox-1/#algo-main-container:
-                                //
-                                //    "The automatic block size of a block-level flex container is its max-content size."
-                                //
-                                // Which could suggest that flex-basis defining a vertical size does not shrink because it is in the block axis, and the automatic size
-                                // in the block axis is a MAX content size. Whereas a flex-basis defining a horizontal size does shrink because the automatic size in
-                                // inline axis is MIN content size (although I don't have a reference for that).
-                                //
-                                // Ultimately, this was not found by reading the spec, but by trial and error fixing tests to align with Webkit/Firefox output.
-                                // (see the `flex_basis_unconstraint_row` and `flex_basis_uncontraint_column` generated tests which demonstrate this)
-                                if constants.is_row {
-                                    (inner_main_size + margin_sum).maybe_clamp(style_min, style_max)
-                                } else {
-                                    (inner_main_size.max(item.flex_basis) + margin_sum)
-                                        .maybe_clamp(style_min, style_max)
-                                }
+                                // (Only rows reach this branch: a column sums hypothetical main sizes, see above.)
+                                (inner_main_size + margin_sum).maybe_clamp(style_min, style_max)
                             }
                         };
                         item.content_flex_fraction = {
@@ -1782,6 +1780,14 @@ fn determine_container_main_size(
     constants.container_size.set_main(constants.dir, outer_main_size);
     constants.inner_container_size.set_main(constants.dir, inner_main_size);
     constants.node_inner_size.set_main(constants.dir, Some(inner_main_size));
+}
+
+/// The length an item adds to the intrinsic main size of a column container: its outer hypothetical main size,
+/// floored by its padding and border (see `determine_container_main_size`)
+#[inline]
+fn column_item_main_length(child: &FlexItem, dir: FlexDirection) -> f32 {
+    let padding_border_sum = (child.padding + child.border).main_axis_sum(dir);
+    child.hypothetical_inner_size.main(dir).max(padding_border_sum) + child.margin.main_axis_sum(dir)
 }
 
 /// Resolve the flexible lengths of the items within a flex line.

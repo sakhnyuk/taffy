@@ -1,0 +1,17 @@
+<test name="flex_column_auto_height_grow_percent_basis_with_height__content_box_rtl" use-rounding="true">
+  <viewport width="max-content" height="max-content"/>
+  <input>
+    <div box-sizing="content-box" direction="rtl" position="absolute" flex-direction="column" width="390px">
+      <div box-sizing="content-box" direction="rtl" position="relative" flex-direction="column">
+        <div box-sizing="content-box" direction="rtl" position="relative" flex-grow="1" flex-basis="0%" height="48px"/>
+      </div>
+    </div>
+  </input>
+  <expectations>
+    <node x="0" y="0" width="390" height="0">
+      <node x="0" y="0" width="390" height="0">
+        <node x="0" y="0" width="390" height="0"/>
+      </node>
+    </node>
+  </expectations>
+</test>

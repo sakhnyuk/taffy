@@ -1,0 +1,20 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <script src="../../scripts/gentest/test_helper.js"></script>
+  <link rel="stylesheet" type="text/css" href="../../scripts/gentest/test_base_style.css">
+  <title>
+    Hypothetical main sizes with margins and a non-growing sibling
+  </title>
+</head>
+<body>
+
+<div id="test-root" style="flex-direction: column; width: 390px;">
+  <div style="flex-direction: column; row-gap: 3px;">
+    <div style="flex: 1 0 0px; height: 48px; margin-top: 5px;"></div>
+    <div style="height: 20px;"></div>
+  </div>
+</div>
+
+</body>
+</html>

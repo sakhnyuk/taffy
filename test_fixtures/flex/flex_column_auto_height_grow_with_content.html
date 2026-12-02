@@ -1,0 +1,21 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <script src="../../scripts/gentest/test_helper.js"></script>
+  <link rel="stylesheet" type="text/css" href="../../scripts/gentest/test_base_style.css">
+  <title>
+    flex-basis 0 with min-height auto: the item contributes its content height
+  </title>
+</head>
+<body>
+
+<div id="test-root" style="flex-direction: column; width: 390px;">
+  <div style="flex-direction: column;">
+    <div style="flex: 1 0 0px;">
+      <div style="height: 18px;"></div>
+    </div>
+  </div>
+</div>
+
+</body>
+</html>

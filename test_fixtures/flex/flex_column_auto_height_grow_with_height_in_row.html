@@ -1,0 +1,22 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <script src="../../scripts/gentest/test_helper.js"></script>
+  <link rel="stylesheet" type="text/css" href="../../scripts/gentest/test_base_style.css">
+  <title>
+    A column without a height measured for the cross size of a row
+  </title>
+</head>
+<body>
+
+<div id="test-root" style="flex-direction: column; width: 390px;">
+  <div style="align-items: flex-start;">
+    <div style="flex-direction: column; width: 100px;">
+      <div style="flex: 1 0 0px; height: 48px;"></div>
+      <div style="height: 20px;"></div>
+    </div>
+  </div>
+</div>
+
+</body>
+</html>

@@ -1,0 +1,21 @@
+<test name="flex_column_auto_height_grow_with_content_min_height_0__border_box_rtl" use-rounding="true">
+  <viewport width="max-content" height="max-content"/>
+  <input>
+    <div direction="rtl" position="absolute" flex-direction="column" width="390px">
+      <div direction="rtl" position="relative" flex-direction="column">
+        <div direction="rtl" position="relative" flex-grow="1" flex-shrink="0" flex-basis="0px" min-height="0px">
+          <div direction="rtl" position="relative" height="18px"/>
+        </div>
+      </div>
+    </div>
+  </input>
+  <expectations>
+    <node x="0" y="0" width="390" height="0">
+      <node x="0" y="0" width="390" height="0">
+        <node x="0" y="0" width="390" height="0">
+          <node x="390" y="0" width="0" height="18"/>
+        </node>
+      </node>
+    </node>
+  </expectations>
+</test>
