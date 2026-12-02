@@ -11,8 +11,20 @@ use taffy_test_helpers::new_test_tree;
 const CONTAINER: f32 = 200.0;
 const CHILD: f32 = 50.0;
 
+/// A block scroll container is a BFC root: its last in-flow child's bottom margin doesn't collapse
+/// through it and stays in its content, and the bottom padding follows it. Chrome 158's
+/// `scrollHeight` for these cases (padding-box frame, client height 200 + padding):
+///
+/// | bottom margin | padding 0 | padding 8 |
+/// |---|---|---|
+/// | -100 | 200 | 208 (the client height; the overflow ends at the border box, 200) |
+/// | 0 | 200 | 208 |
+/// | 150 | 350 | 358 |
+///
+/// (Upstream named this test `block_end_margins_do_not_extend_scrollable_overflow` and expected 200 /
+/// 208 for a 150 margin; nitro-ui-css's patch 0007 follows Chrome.)
 #[test]
-fn block_end_margins_do_not_extend_scrollable_overflow() {
+fn block_end_margins_extend_scrollable_overflow() {
     for direction in [Direction::Ltr, Direction::Rtl] {
         for bottom_margin in [-100.0, 0.0, 150.0] {
             for padding in [0.0, 8.0] {
@@ -39,7 +51,7 @@ fn block_end_margins_do_not_extend_scrollable_overflow() {
                     .unwrap();
                 tree.compute_layout(node, Size::MAX_CONTENT).unwrap();
                 let layout = tree.layout(node).unwrap();
-                let expected_end = 200.0 + if bottom_margin < 0.0 { 0.0 } else { padding };
+                let expected_end = if bottom_margin < 0.0 { 200.0 } else { 200.0 + bottom_margin + padding };
                 assert_eq!(
                     layout.scrollable_overflow_rect.bottom(),
                     expected_end,
