@@ -1,0 +1,19 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <script src="../../scripts/gentest/test_helper.js"></script>
+  <link rel="stylesheet" type="text/css" href="../../scripts/gentest/test_base_style.css">
+  <title>
+    A definite width takes nothing from min-height / max-height through the ratio
+  </title>
+</head>
+<body>
+
+<div id="test-root" style="display: block; width: 300px;">
+  <div style="display: block; width: 100px; aspect-ratio: 2; min-height: 80px;"></div>
+  <div style="display: block; width: 100px; aspect-ratio: 2; max-height: 30px;"></div>
+  <div style="display: block; width: 60px; aspect-ratio: 2; max-height: 20px;"></div>
+</div>
+
+</body>
+</html>

@@ -48,15 +48,12 @@ where
         }
         SizingMode::InherentSize => {
             let aspect_ratio = style.aspect_ratio();
-            let style_size = style
-                .size()
-                .maybe_resolve(parent_size, &resolve_calc_value)
-                .maybe_apply_aspect_ratio(aspect_ratio)
-                .maybe_add(box_sizing_adjustment);
+            let preferred = style.size().maybe_resolve(parent_size, &resolve_calc_value);
+            let style_size = preferred.maybe_apply_aspect_ratio(aspect_ratio).maybe_add(box_sizing_adjustment);
             let style_min_size = style
                 .min_size()
                 .maybe_resolve(parent_size, &resolve_calc_value)
-                .maybe_apply_aspect_ratio(aspect_ratio)
+                .maybe_apply_aspect_ratio_into_auto(aspect_ratio, known_dimensions.or(preferred))
                 .maybe_add(box_sizing_adjustment);
             let style_max_size =
                 style.max_size().maybe_resolve(parent_size, &resolve_calc_value).maybe_add(box_sizing_adjustment);
@@ -146,14 +143,20 @@ where
         },
         available_space,
     );
-    let clamped_size = known_dimensions
-        .or(node_size)
-        .unwrap_or(measured_size + content_box_inset.sum_axes())
-        .maybe_clamp(node_min_size, node_max_size);
-    let size = Size {
-        width: clamped_size.width,
-        height: f32_max(clamped_size.height, aspect_ratio.map(|ratio| clamped_size.width / ratio).unwrap_or(0.0)),
+    let given = known_dimensions.or(node_size);
+    let clamped_size =
+        given.unwrap_or(measured_size + content_box_inset.sum_axes()).maybe_clamp(node_min_size, node_max_size);
+    // A measured height is floored by the height the ratio gives the width, within the height's own
+    // limits; a height the box is given (its own, its parent's, or the one the ratio transfers from
+    // its definite width) is already sized and only clamped (css-sizing-4 §5.1: `width: 100px;
+    // aspect-ratio: 2; max-height: 30px` is 30 high in Chrome).
+    let ratio_floor = match given.height {
+        Some(_) => None,
+        None => {
+            aspect_ratio.map(|ratio| clamped_size.width / ratio).maybe_clamp(node_min_size.height, node_max_size.height)
+        }
     };
+    let size = Size { width: clamped_size.width, height: f32_max(clamped_size.height, ratio_floor.unwrap_or(0.0)) };
     let size = size.maybe_max(padding_border.sum_axes().map(Some));
 
     // A scroll container's own padding at the end of the content is part of its scrollable

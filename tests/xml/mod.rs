@@ -54,6 +54,38 @@ mod block {
     }
 
     #[test]
+    fn block_absolute_aspect_ratio_definite_width_ignores_min_height_transfer__border_box_ltr() {
+        crate::run_xml_test(
+            "block",
+            "block_absolute_aspect_ratio_definite_width_ignores_min_height_transfer__border_box_ltr",
+        );
+    }
+
+    #[test]
+    fn block_absolute_aspect_ratio_definite_width_ignores_min_height_transfer__content_box_ltr() {
+        crate::run_xml_test(
+            "block",
+            "block_absolute_aspect_ratio_definite_width_ignores_min_height_transfer__content_box_ltr",
+        );
+    }
+
+    #[test]
+    fn block_absolute_aspect_ratio_definite_width_ignores_min_height_transfer__border_box_rtl() {
+        crate::run_xml_test(
+            "block",
+            "block_absolute_aspect_ratio_definite_width_ignores_min_height_transfer__border_box_rtl",
+        );
+    }
+
+    #[test]
+    fn block_absolute_aspect_ratio_definite_width_ignores_min_height_transfer__content_box_rtl() {
+        crate::run_xml_test(
+            "block",
+            "block_absolute_aspect_ratio_definite_width_ignores_min_height_transfer__content_box_rtl",
+        );
+    }
+
+    #[test]
     fn block_absolute_aspect_ratio_fill_height__border_box_ltr() {
         crate::run_xml_test("block", "block_absolute_aspect_ratio_fill_height__border_box_ltr");
     }
@@ -2241,6 +2273,98 @@ mod block {
     #[test]
     fn block_aspect_ratio_automatic_minimum_width_min_width_zero__content_box_rtl() {
         crate::run_xml_test("block", "block_aspect_ratio_automatic_minimum_width_min_width_zero__content_box_rtl");
+    }
+
+    #[test]
+    fn block_aspect_ratio_definite_height_ignores_other_axis_limits__border_box_ltr() {
+        crate::run_xml_test("block", "block_aspect_ratio_definite_height_ignores_other_axis_limits__border_box_ltr");
+    }
+
+    #[test]
+    fn block_aspect_ratio_definite_height_ignores_other_axis_limits__content_box_ltr() {
+        crate::run_xml_test("block", "block_aspect_ratio_definite_height_ignores_other_axis_limits__content_box_ltr");
+    }
+
+    #[test]
+    fn block_aspect_ratio_definite_height_ignores_other_axis_limits__border_box_rtl() {
+        crate::run_xml_test("block", "block_aspect_ratio_definite_height_ignores_other_axis_limits__border_box_rtl");
+    }
+
+    #[test]
+    fn block_aspect_ratio_definite_height_ignores_other_axis_limits__content_box_rtl() {
+        crate::run_xml_test("block", "block_aspect_ratio_definite_height_ignores_other_axis_limits__content_box_rtl");
+    }
+
+    #[test]
+    fn block_aspect_ratio_definite_width_ignores_other_axis_limits__border_box_ltr() {
+        crate::run_xml_test("block", "block_aspect_ratio_definite_width_ignores_other_axis_limits__border_box_ltr");
+    }
+
+    #[test]
+    fn block_aspect_ratio_definite_width_ignores_other_axis_limits__content_box_ltr() {
+        crate::run_xml_test("block", "block_aspect_ratio_definite_width_ignores_other_axis_limits__content_box_ltr");
+    }
+
+    #[test]
+    fn block_aspect_ratio_definite_width_ignores_other_axis_limits__border_box_rtl() {
+        crate::run_xml_test("block", "block_aspect_ratio_definite_width_ignores_other_axis_limits__border_box_rtl");
+    }
+
+    #[test]
+    fn block_aspect_ratio_definite_width_ignores_other_axis_limits__content_box_rtl() {
+        crate::run_xml_test("block", "block_aspect_ratio_definite_width_ignores_other_axis_limits__content_box_rtl");
+    }
+
+    #[test]
+    fn block_aspect_ratio_definite_width_ignores_other_axis_limits_container__border_box_ltr() {
+        crate::run_xml_test(
+            "block",
+            "block_aspect_ratio_definite_width_ignores_other_axis_limits_container__border_box_ltr",
+        );
+    }
+
+    #[test]
+    fn block_aspect_ratio_definite_width_ignores_other_axis_limits_container__content_box_ltr() {
+        crate::run_xml_test(
+            "block",
+            "block_aspect_ratio_definite_width_ignores_other_axis_limits_container__content_box_ltr",
+        );
+    }
+
+    #[test]
+    fn block_aspect_ratio_definite_width_ignores_other_axis_limits_container__border_box_rtl() {
+        crate::run_xml_test(
+            "block",
+            "block_aspect_ratio_definite_width_ignores_other_axis_limits_container__border_box_rtl",
+        );
+    }
+
+    #[test]
+    fn block_aspect_ratio_definite_width_ignores_other_axis_limits_container__content_box_rtl() {
+        crate::run_xml_test(
+            "block",
+            "block_aspect_ratio_definite_width_ignores_other_axis_limits_container__content_box_rtl",
+        );
+    }
+
+    #[test]
+    fn block_aspect_ratio_definite_width_root_min_height__border_box_ltr() {
+        crate::run_xml_test("block", "block_aspect_ratio_definite_width_root_min_height__border_box_ltr");
+    }
+
+    #[test]
+    fn block_aspect_ratio_definite_width_root_min_height__content_box_ltr() {
+        crate::run_xml_test("block", "block_aspect_ratio_definite_width_root_min_height__content_box_ltr");
+    }
+
+    #[test]
+    fn block_aspect_ratio_definite_width_root_min_height__border_box_rtl() {
+        crate::run_xml_test("block", "block_aspect_ratio_definite_width_root_min_height__border_box_rtl");
+    }
+
+    #[test]
+    fn block_aspect_ratio_definite_width_root_min_height__content_box_rtl() {
+        crate::run_xml_test("block", "block_aspect_ratio_definite_width_root_min_height__content_box_rtl");
     }
 
     #[test]
@@ -13980,6 +14104,26 @@ mod flex {
     }
 
     #[test]
+    fn flex_aspect_ratio_definite_size_ignores_other_axis_limits__border_box_ltr() {
+        crate::run_xml_test("flex", "flex_aspect_ratio_definite_size_ignores_other_axis_limits__border_box_ltr");
+    }
+
+    #[test]
+    fn flex_aspect_ratio_definite_size_ignores_other_axis_limits__content_box_ltr() {
+        crate::run_xml_test("flex", "flex_aspect_ratio_definite_size_ignores_other_axis_limits__content_box_ltr");
+    }
+
+    #[test]
+    fn flex_aspect_ratio_definite_size_ignores_other_axis_limits__border_box_rtl() {
+        crate::run_xml_test("flex", "flex_aspect_ratio_definite_size_ignores_other_axis_limits__border_box_rtl");
+    }
+
+    #[test]
+    fn flex_aspect_ratio_definite_size_ignores_other_axis_limits__content_box_rtl() {
+        crate::run_xml_test("flex", "flex_aspect_ratio_definite_size_ignores_other_axis_limits__content_box_rtl");
+    }
+
+    #[test]
     fn flex_basis_and_main_dimen_set_when_flexing__border_box_ltr() {
         crate::run_xml_test("flex", "flex_basis_and_main_dimen_set_when_flexing__border_box_ltr");
     }
@@ -14655,6 +14799,38 @@ mod flex {
     #[test]
     fn flex_column_align_start_shrink_to_fit_excludes_margin__content_box_rtl() {
         crate::run_xml_test("flex", "flex_column_align_start_shrink_to_fit_excludes_margin__content_box_rtl");
+    }
+
+    #[test]
+    fn flex_column_aspect_ratio_definite_width_ignores_min_height_transfer__border_box_ltr() {
+        crate::run_xml_test(
+            "flex",
+            "flex_column_aspect_ratio_definite_width_ignores_min_height_transfer__border_box_ltr",
+        );
+    }
+
+    #[test]
+    fn flex_column_aspect_ratio_definite_width_ignores_min_height_transfer__content_box_ltr() {
+        crate::run_xml_test(
+            "flex",
+            "flex_column_aspect_ratio_definite_width_ignores_min_height_transfer__content_box_ltr",
+        );
+    }
+
+    #[test]
+    fn flex_column_aspect_ratio_definite_width_ignores_min_height_transfer__border_box_rtl() {
+        crate::run_xml_test(
+            "flex",
+            "flex_column_aspect_ratio_definite_width_ignores_min_height_transfer__border_box_rtl",
+        );
+    }
+
+    #[test]
+    fn flex_column_aspect_ratio_definite_width_ignores_min_height_transfer__content_box_rtl() {
+        crate::run_xml_test(
+            "flex",
+            "flex_column_aspect_ratio_definite_width_ignores_min_height_transfer__content_box_rtl",
+        );
     }
 
     #[test]
@@ -26407,6 +26583,30 @@ mod grid {
     #[test]
     fn grid_aspect_ratio_child_fill_content_width__content_box_rtl() {
         crate::run_xml_test("grid", "grid_aspect_ratio_child_fill_content_width__content_box_rtl");
+    }
+
+    #[cfg(feature = "grid")]
+    #[test]
+    fn grid_aspect_ratio_definite_width_ignores_other_axis_limits__border_box_ltr() {
+        crate::run_xml_test("grid", "grid_aspect_ratio_definite_width_ignores_other_axis_limits__border_box_ltr");
+    }
+
+    #[cfg(feature = "grid")]
+    #[test]
+    fn grid_aspect_ratio_definite_width_ignores_other_axis_limits__content_box_ltr() {
+        crate::run_xml_test("grid", "grid_aspect_ratio_definite_width_ignores_other_axis_limits__content_box_ltr");
+    }
+
+    #[cfg(feature = "grid")]
+    #[test]
+    fn grid_aspect_ratio_definite_width_ignores_other_axis_limits__border_box_rtl() {
+        crate::run_xml_test("grid", "grid_aspect_ratio_definite_width_ignores_other_axis_limits__border_box_rtl");
+    }
+
+    #[cfg(feature = "grid")]
+    #[test]
+    fn grid_aspect_ratio_definite_width_ignores_other_axis_limits__content_box_rtl() {
+        crate::run_xml_test("grid", "grid_aspect_ratio_definite_width_ignores_other_axis_limits__content_box_rtl");
     }
 
     #[cfg(feature = "grid")]

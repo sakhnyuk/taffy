@@ -220,18 +220,18 @@ fn compute_in_flow_root_layout(
             let box_sizing_adjustment =
                 if style.box_sizing() == BoxSizing::ContentBox { padding_border_size } else { Size::ZERO };
 
+            let style_size = style.size().maybe_resolve(parent_size, |val, basis| tree.calc(val, basis));
             let min_size = style
                 .min_size()
                 .maybe_resolve(parent_size, |val, basis| tree.calc(val, basis))
-                .maybe_apply_aspect_ratio(aspect_ratio)
+                .maybe_apply_aspect_ratio_into_auto(aspect_ratio, style_size)
                 .maybe_add(box_sizing_adjustment);
             let max_size = style
                 .max_size()
                 .maybe_resolve(parent_size, |val, basis| tree.calc(val, basis))
-                .maybe_apply_aspect_ratio(aspect_ratio)
+                .maybe_apply_aspect_ratio_into_auto(aspect_ratio, style_size)
                 .maybe_add(box_sizing_adjustment);
             // A size transferred into an axis with an automatic minimum is left to the block algorithm
-            let style_size = style.size().maybe_resolve(parent_size, |val, basis| tree.calc(val, basis));
             let clamped_style_size =
                 crate::compute::common::aspect_ratio::transfer_aspect_ratio(&style, style_size, aspect_ratio)
                     .size

@@ -447,15 +447,16 @@ pub fn compute_block_layout(
     let box_sizing_adjustment =
         if style.box_sizing() == BoxSizing::ContentBox { padding_border_size } else { Size::ZERO };
 
+    let preferred = known_dimensions.or(style.size().maybe_resolve(parent_size, |val, basis| tree.calc(val, basis)));
     let min_size = style
         .min_size()
         .maybe_resolve(parent_size, |val, basis| tree.calc(val, basis))
-        .maybe_apply_aspect_ratio(aspect_ratio)
+        .maybe_apply_aspect_ratio_into_auto(aspect_ratio, preferred)
         .maybe_add(box_sizing_adjustment);
     let max_size = style
         .max_size()
         .maybe_resolve(parent_size, |val, basis| tree.calc(val, basis))
-        .maybe_apply_aspect_ratio(aspect_ratio)
+        .maybe_apply_aspect_ratio_into_auto(aspect_ratio, preferred)
         .maybe_add(box_sizing_adjustment);
     let clamped_style_size = if inputs.sizing_mode == SizingMode::InherentSize {
         // A size transferred into an axis with an automatic minimum is left to `compute_inner`
@@ -566,20 +567,18 @@ fn compute_inner(
 
     let box_sizing_adjustment =
         if style.box_sizing() == BoxSizing::ContentBox { padding_border_size } else { Size::ZERO };
-    let size = style
-        .size()
-        .maybe_resolve(parent_size, |val, basis| tree.calc(val, basis))
-        .maybe_apply_aspect_ratio(aspect_ratio)
-        .maybe_add(box_sizing_adjustment);
+    let preferred = style.size().maybe_resolve(parent_size, |val, basis| tree.calc(val, basis));
+    let size = preferred.maybe_apply_aspect_ratio(aspect_ratio).maybe_add(box_sizing_adjustment);
+    let preferred = known_dimensions.or(preferred);
     let min_size = style
         .min_size()
         .maybe_resolve(parent_size, |val, basis| tree.calc(val, basis))
-        .maybe_apply_aspect_ratio(aspect_ratio)
+        .maybe_apply_aspect_ratio_into_auto(aspect_ratio, preferred)
         .maybe_add(box_sizing_adjustment);
     let max_size = style
         .max_size()
         .maybe_resolve(parent_size, |val, basis| tree.calc(val, basis))
-        .maybe_apply_aspect_ratio(aspect_ratio)
+        .maybe_apply_aspect_ratio_into_auto(aspect_ratio, preferred)
         .maybe_add(box_sizing_adjustment);
 
     // css-sizing-4: a definite size in one axis transfers through `aspect-ratio`
@@ -979,11 +978,8 @@ fn generate_item_list(
 
             let position = child_style.position();
             let overflow = child_style.overflow();
-            let size_transfer = transfer_aspect_ratio(
-                &child_style,
-                child_style.size().maybe_resolve(node_inner_size, |val, basis| tree.calc(val, basis)),
-                aspect_ratio,
-            );
+            let child_preferred = child_style.size().maybe_resolve(node_inner_size, |val, basis| tree.calc(val, basis));
+            let size_transfer = transfer_aspect_ratio(&child_style, child_preferred, aspect_ratio);
 
             #[cfg(feature = "float_layout")]
             let float = child_style.float();
@@ -1032,12 +1028,12 @@ fn generate_item_list(
                 min_size: child_style
                     .min_size()
                     .maybe_resolve(node_inner_size, |val, basis| tree.calc(val, basis))
-                    .maybe_apply_aspect_ratio(aspect_ratio)
+                    .maybe_apply_aspect_ratio_into_auto(aspect_ratio, child_preferred)
                     .maybe_add(box_sizing_adjustment),
                 max_size: child_style
                     .max_size()
                     .maybe_resolve(node_inner_size, |val, basis| tree.calc(val, basis))
-                    .maybe_apply_aspect_ratio(aspect_ratio)
+                    .maybe_apply_aspect_ratio_into_auto(aspect_ratio, child_preferred)
                     .maybe_add(box_sizing_adjustment),
                 overflow,
                 contain,

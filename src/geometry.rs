@@ -634,6 +634,27 @@ impl Size<Option<f32>> {
             None => self,
         }
     }
+
+    /// The min or max sizes (`self`) of a box with an aspect ratio, given its preferred size
+    /// (`preferred`: a definite size it has in an axis, its own or the one its parent gives it):
+    /// an axis without a definite size takes the other axis's limit through the ratio when it has
+    /// none of its own, as [`Size::maybe_apply_aspect_ratio`] does; an axis with a definite size
+    /// keeps its own limits only.
+    ///
+    /// Only the limits of the ratio-determining axis transfer into the ratio-dependent one
+    /// (css-sizing-4 §5.1): `width: 100px; aspect-ratio: 2; min-height: 80px` is 100 wide and 80
+    /// high in Chrome, not 160 wide.
+    pub fn maybe_apply_aspect_ratio_into_auto(
+        self,
+        aspect_ratio: Option<f32>,
+        preferred: Size<Option<f32>>,
+    ) -> Size<Option<f32>> {
+        let transferred = self.maybe_apply_aspect_ratio(aspect_ratio);
+        Size {
+            width: if preferred.width.is_some() { self.width } else { transferred.width },
+            height: if preferred.height.is_some() { self.height } else { transferred.height },
+        }
+    }
 }
 
 impl<T> Size<Option<T>> {

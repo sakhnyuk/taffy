@@ -1,0 +1,18 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <script src="../../scripts/gentest/test_helper.js"></script>
+  <link rel="stylesheet" type="text/css" href="../../scripts/gentest/test_base_style.css">
+  <title>
+    Grid items: a definite width takes nothing from min-height / max-height through the ratio
+  </title>
+</head>
+<body>
+
+<div id="test-root" style="display: grid; width: 300px; grid-template-columns: 300px; align-items: start; justify-items: start;">
+  <div style="width: 100px; aspect-ratio: 2; min-height: 80px;"></div>
+  <div style="width: 100px; aspect-ratio: 2; max-height: 30px;"></div>
+</div>
+
+</body>
+</html>

@@ -1,0 +1,20 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <script src="../../scripts/gentest/test_helper.js"></script>
+  <link rel="stylesheet" type="text/css" href="../../scripts/gentest/test_base_style.css">
+  <title>
+    Flex items: a definite size takes nothing from the other axis limits through the ratio
+  </title>
+</head>
+<body>
+
+<div id="test-root" style="display: flex; flex-wrap: wrap; width: 400px; align-items: flex-start;">
+  <div style="width: 100px; aspect-ratio: 2; min-height: 80px; flex-shrink: 0;"></div>
+  <div style="width: 100px; aspect-ratio: 2; max-height: 30px; flex-shrink: 0;"></div>
+  <div style="height: 100px; aspect-ratio: 1; max-width: 80px; flex-shrink: 0;"></div>
+  <div style="height: 50px; aspect-ratio: 2; min-width: 150px; flex-shrink: 0;"></div>
+</div>
+
+</body>
+</html>

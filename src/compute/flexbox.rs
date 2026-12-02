@@ -41,6 +41,9 @@ struct FlexItem {
     /// The raw size style of this item. Used to detect and resolve sizing
     /// keywords (`min-content`, `max-content`, `fit-content`, `fit-content(...)`, and `stretch`)
     size_style: Size<Dimension>,
+    /// The item's own definite size in each axis, before any transfer through its aspect ratio: an
+    /// axis with one takes no min / max size from the other axis through the ratio
+    preferred_size: Size<Option<f32>>,
     /// The minimum allowable size of this item
     min_size: Size<Option<f32>>,
     /// The maximum allowable size of this item
@@ -275,15 +278,16 @@ pub fn compute_flexbox_layout(
     let box_sizing_adjustment =
         if style.box_sizing() == BoxSizing::ContentBox { padding_border_sum } else { Size::ZERO };
 
+    let preferred = known_dimensions.or(style.size().maybe_resolve(parent_size, |val, basis| tree.calc(val, basis)));
     let min_size = style
         .min_size()
         .maybe_resolve(parent_size, |val, basis| tree.calc(val, basis))
-        .maybe_apply_aspect_ratio(aspect_ratio)
+        .maybe_apply_aspect_ratio_into_auto(aspect_ratio, preferred)
         .maybe_add(box_sizing_adjustment);
     let max_size = style
         .max_size()
         .maybe_resolve(parent_size, |val, basis| tree.calc(val, basis))
-        .maybe_apply_aspect_ratio(aspect_ratio)
+        .maybe_apply_aspect_ratio_into_auto(aspect_ratio, preferred)
         .maybe_add(box_sizing_adjustment);
     let clamped_style_size = if inputs.sizing_mode == SizingMode::InherentSize {
         // A size transferred into an axis with an automatic minimum is a minimum, not a size (`compute_constants`)
@@ -765,15 +769,16 @@ fn compute_constants(
         bottom: content_box_inset.bottom - border.bottom - scrollbar_gutter.y,
     };
 
+    let preferred = known_dimensions.or(style.size().maybe_resolve(parent_size, |val, basis| tree.calc(val, basis)));
     let min_size = style
         .min_size()
         .maybe_resolve(parent_size, |val, basis| tree.calc(val, basis))
-        .maybe_apply_aspect_ratio(aspect_ratio)
+        .maybe_apply_aspect_ratio_into_auto(aspect_ratio, preferred)
         .maybe_add(box_sizing_adjustment);
     let max_size = style
         .max_size()
         .maybe_resolve(parent_size, |val, basis| tree.calc(val, basis))
-        .maybe_apply_aspect_ratio(aspect_ratio)
+        .maybe_apply_aspect_ratio_into_auto(aspect_ratio, preferred)
         .maybe_add(box_sizing_adjustment);
     // An axis whose size is transferred through the aspect ratio and has an automatic minimum (css-sizing-4 §5.1)
     // is sized by its content, floored by the transferred size
@@ -902,6 +907,7 @@ fn generate_anonymous_flex_items(
                 node: child,
                 order: index as u32,
                 size: style_size.maybe_apply_aspect_ratio(aspect_ratio).maybe_add(box_sizing_adjustment),
+                preferred_size: style_size,
                 size_has_aspect_ratio_minimum,
                 size_style: child_style.size(),
                 min_size: child_style
@@ -1048,8 +1054,10 @@ fn determine_flex_base_size(
         // Available space for child sizing (excluding the child's margins)
         // Min/max sizes transferred through the aspect ratio are taken into account here
         // https://github.com/w3c/csswg-drafts/issues/10997
-        let transferred_min_size = child.min_size.maybe_apply_aspect_ratio(child.aspect_ratio);
-        let transferred_max_size = child.max_size.maybe_apply_aspect_ratio(child.aspect_ratio);
+        let transferred_min_size =
+            child.min_size.maybe_apply_aspect_ratio_into_auto(child.aspect_ratio, child.preferred_size);
+        let transferred_max_size =
+            child.max_size.maybe_apply_aspect_ratio_into_auto(child.aspect_ratio, child.preferred_size);
         let child_min_cross = transferred_min_size.cross(dir);
         let child_max_cross = transferred_max_size.cross(dir);
 
@@ -1751,10 +1759,12 @@ fn determine_container_main_size(
                                     // Clamp the definite cross size by the cross min/max sizes, as
                                     // `determine_flex_base_size` does: an item measured wider than its
                                     // max-width wraps onto fewer lines and under-reports its height.
-                                    let transferred_min_size =
-                                        item.min_size.maybe_apply_aspect_ratio(item.aspect_ratio);
-                                    let transferred_max_size =
-                                        item.max_size.maybe_apply_aspect_ratio(item.aspect_ratio);
+                                    let transferred_min_size = item
+                                        .min_size
+                                        .maybe_apply_aspect_ratio_into_auto(item.aspect_ratio, item.preferred_size);
+                                    let transferred_max_size = item
+                                        .max_size
+                                        .maybe_apply_aspect_ratio_into_auto(item.aspect_ratio, item.preferred_size);
                                     ckd.set_cross(
                                         dir,
                                         ckd.cross(dir).maybe_clamp(
@@ -2113,8 +2123,14 @@ fn determine_hypothetical_cross_size(
 
         // Sizes transferred through the aspect ratio clamp the hypothetical cross size
         // https://github.com/w3c/csswg-drafts/issues/10997
-        let transferred_min_cross = child.min_size.maybe_apply_aspect_ratio(child.aspect_ratio).cross(constants.dir);
-        let transferred_max_cross = child.max_size.maybe_apply_aspect_ratio(child.aspect_ratio).cross(constants.dir);
+        let transferred_min_cross = child
+            .min_size
+            .maybe_apply_aspect_ratio_into_auto(child.aspect_ratio, child.preferred_size)
+            .cross(constants.dir);
+        let transferred_max_cross = child
+            .max_size
+            .maybe_apply_aspect_ratio_into_auto(child.aspect_ratio, child.preferred_size)
+            .cross(constants.dir);
 
         let child_cross = child
             .size
