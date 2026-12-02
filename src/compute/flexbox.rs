@@ -413,10 +413,8 @@ fn compute_preliminary(tree: &mut impl LayoutFlexboxContainer, node: NodeId, inp
     // If container size is undefined, determine the container's main size
     // and then re-resolve gaps based on newly determined size
     debug_log!("determine_container_main_size");
-    if let Some(inner_main_size) = constants.node_inner_size.main(constants.dir) {
-        let outer_main_size = inner_main_size + constants.content_box_inset.main_axis_sum(constants.dir);
-        constants.inner_container_size.set_main(constants.dir, inner_main_size);
-        constants.container_size.set_main(constants.dir, outer_main_size);
+    if constants.node_outer_size.main(constants.dir).is_some() {
+        floor_known_main_size_by_padding_border(&mut constants);
     } else {
         // Sets constants.container_size and constants.outer_container_size
         determine_container_main_size(tree, available_space, &mut flex_lines, &mut constants);
@@ -607,10 +605,8 @@ fn compute_empty_container_layout(
 
     let available_space = determine_available_space(known_dimensions, available_space, &constants);
 
-    if let Some(inner_main_size) = constants.node_inner_size.main(dir) {
-        let outer_main_size = inner_main_size + constants.content_box_inset.main_axis_sum(dir);
-        constants.inner_container_size.set_main(dir, inner_main_size);
-        constants.container_size.set_main(dir, outer_main_size);
+    if constants.node_outer_size.main(dir).is_some() {
+        floor_known_main_size_by_padding_border(&mut constants);
     } else {
         determine_container_main_size(tree, available_space, &mut [], &mut constants);
     }
@@ -649,6 +645,22 @@ fn compute_empty_container_layout(
     }
     output.oof_positioning_area = Some(OofPositioningArea { size: Size::ZERO, offset: Point::ZERO });
     output
+}
+
+/// Set the container's main size from a known main size, floored by the container's padding and border (and
+/// scrollbar gutter) as a main size determined from the content is in [`determine_container_main_size`] and a cross size
+/// is in [`determine_container_cross_size`]: a parent may pass a main size smaller than that, for example a line's cross
+/// size that a stretched container is given.
+fn floor_known_main_size_by_padding_border(constants: &mut AlgoConstants) {
+    let dir = constants.dir;
+    let main_content_box_inset = constants.content_box_inset.main_axis_sum(dir);
+    let Some(known_outer_main_size) = constants.node_outer_size.main(dir) else { return };
+    let outer_main_size = known_outer_main_size.max(main_content_box_inset - constants.scrollbar_gutter.main(dir));
+    let inner_main_size = f32_max(outer_main_size - main_content_box_inset, 0.0);
+    constants.container_size.set_main(dir, outer_main_size);
+    constants.inner_container_size.set_main(dir, inner_main_size);
+    constants.node_outer_size.set_main(dir, Some(outer_main_size));
+    constants.node_inner_size.set_main(dir, Some(inner_main_size));
 }
 
 /// Resolve the `normal` alignment keyword, which behaves as `stretch` for flex items.
@@ -2297,10 +2309,15 @@ fn determine_used_cross_size(
                         .maybe_resolve(constants.node_inner_size, |val, basis| tree.calc(val, basis))
                         .maybe_add(box_sizing_adjustment);
 
-                    (line_cross_size - child.margin.cross_axis_sum(constants.dir)).max(0.0).maybe_clamp(
-                        child.min_size.cross(constants.dir),
-                        max_size_ignoring_aspect_ratio.cross(constants.dir),
-                    )
+                    // Like any used size, the stretched size is at least the item's padding and border
+                    let padding_border_sum = (child.padding + child.border).cross_axis_sum(constants.dir);
+                    (line_cross_size - child.margin.cross_axis_sum(constants.dir))
+                        .max(0.0)
+                        .maybe_clamp(
+                            child.min_size.cross(constants.dir),
+                            max_size_ignoring_aspect_ratio.cross(constants.dir),
+                        )
+                        .max(padding_border_sum)
                 } else {
                     child.hypothetical_inner_size.cross(constants.dir)
                 },

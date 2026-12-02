@@ -1,5 +1,11 @@
 # Changelog
 
+## Unreleased
+
+### Fixed
+
+- Flexbox: a stretched item's cross size and a flex container's known main size are floored by its padding and border, so a container stretched to a line smaller than its padding is no longer smaller than its padding.
+
 ## 0.16.1
 
 ### Fixed
