@@ -1,0 +1,19 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <script src="../../scripts/gentest/test_helper.js"></script>
+  <link rel="stylesheet" type="text/css" href="../../scripts/gentest/test_base_style.css">
+  <title>
+    A column without a width: its width is not transferred from its items' flexed heights through aspect-ratio (the inline size comes first)
+  </title>
+</head>
+<body>
+
+<div id="test-root" style="flex-direction: column; align-items: flex-start; width: 400px;">
+  <div style="flex-direction: column; height: 100px;">
+    <div style="flex: 1 1 0px; aspect-ratio: 2;"></div>
+  </div>
+</div>
+
+</body>
+</html>

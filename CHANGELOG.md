@@ -1,5 +1,11 @@
 # Changelog
 
+## Unreleased
+
+### Fixed
+
+- Flexbox: a row item with `aspect-ratio` and an automatic height takes its hypothetical height from its flexed width, so a row of `flex: 1; aspect-ratio: 1` items without a height is no longer 0 high (#804).
+
 ## 0.16.1
 
 ### Fixed

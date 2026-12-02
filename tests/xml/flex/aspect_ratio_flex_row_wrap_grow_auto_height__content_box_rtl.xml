@@ -1,0 +1,21 @@
+<test name="aspect_ratio_flex_row_wrap_grow_auto_height__content_box_rtl" use-rounding="true">
+  <viewport width="max-content" height="max-content"/>
+  <input>
+    <div box-sizing="content-box" direction="rtl" position="absolute" flex-direction="column" width="300px">
+      <div box-sizing="content-box" direction="rtl" position="relative" flex-wrap="wrap" row-gap="10px" column-gap="10px">
+        <div box-sizing="content-box" direction="rtl" position="relative" flex-grow="1" flex-shrink="0" flex-basis="100px" aspect-ratio="1"/>
+        <div box-sizing="content-box" direction="rtl" position="relative" flex-grow="1" flex-shrink="0" flex-basis="100px" aspect-ratio="1"/>
+        <div box-sizing="content-box" direction="rtl" position="relative" flex-grow="1" flex-shrink="0" flex-basis="100px" aspect-ratio="2"/>
+      </div>
+    </div>
+  </input>
+  <expectations>
+    <node x="0" y="0" width="300" height="305">
+      <node x="0" y="0" width="300" height="305">
+        <node x="155" y="0" width="145" height="145"/>
+        <node x="0" y="0" width="145" height="145"/>
+        <node x="0" y="155" width="300" height="150"/>
+      </node>
+    </node>
+  </expectations>
+</test>

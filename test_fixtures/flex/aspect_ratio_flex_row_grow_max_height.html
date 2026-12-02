@@ -1,0 +1,19 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <script src="../../scripts/gentest/test_helper.js"></script>
+  <link rel="stylesheet" type="text/css" href="../../scripts/gentest/test_base_style.css">
+  <title>
+    The height transferred from the flexed width is clamped by max-height
+  </title>
+</head>
+<body>
+
+<div id="test-root" style="flex-direction: column; width: 100px;">
+  <div>
+    <div style="flex-grow: 1; aspect-ratio: 1; max-height: 30px;"></div>
+  </div>
+</div>
+
+</body>
+</html>

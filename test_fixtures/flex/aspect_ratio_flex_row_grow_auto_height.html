@@ -1,0 +1,21 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <script src="../../scripts/gentest/test_helper.js"></script>
+  <link rel="stylesheet" type="text/css" href="../../scripts/gentest/test_base_style.css">
+  <title>
+    A row without a height: growing items take their cross size from their flexed main size through aspect-ratio
+  </title>
+</head>
+<body>
+
+<div id="test-root" style="flex-direction: column; width: 390px; padding: 16px;">
+  <div style="gap: 8px;">
+    <div style="flex: 1 1 0px; aspect-ratio: 1;"></div>
+    <div style="flex: 1 1 0px; aspect-ratio: 1;"></div>
+    <div style="flex: 1 1 0px; aspect-ratio: 1;"></div>
+  </div>
+</div>
+
+</body>
+</html>
