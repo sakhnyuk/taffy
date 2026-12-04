@@ -54,6 +54,9 @@ struct FlexItem {
     /// Whether the item's size in each axis is transferred from the other axis through its aspect ratio into an axis
     /// that has an automatic minimum (css-sizing-4 §5.1): the item's content in that axis floors it
     size_has_aspect_ratio_minimum: Size<bool>,
+    /// Whether the item's size in each axis is a `calc()` that sizes it from its content (`calc-size(auto, …)`): not
+    /// a definite size, as `auto` isn't (no specified size suggestion, no definite flex basis)
+    size_is_content_based: Size<bool>,
     /// The cross-alignment of this item
     align_self: AlignSelf,
 
@@ -918,6 +921,7 @@ fn generate_anonymous_flex_items(
                 size: style_size.maybe_apply_aspect_ratio(aspect_ratio).maybe_add(box_sizing_adjustment),
                 definite_size: style_size.map(|v| v.is_some()),
                 size_has_aspect_ratio_minimum,
+                size_is_content_based: child_style.size().map(|size| tree.is_content_based_calc(size)),
                 size_style: child_style.size(),
                 min_size: child_style
                     .min_size()
@@ -1187,7 +1191,9 @@ fn determine_flex_base_size(
                 }
             } else {
                 if let Some(flex_basis) = flex_basis.or(main_size.filter(|_| flex_basis_style.is_auto())) {
-                    child.flex_basis_is_definite = true;
+                    // A main size that sizes the item from its content is no definite flex basis
+                    child.flex_basis_is_definite =
+                        !(flex_basis_style.is_auto() && child.size_is_content_based.main(dir));
                     break 'flex_basis flex_basis;
                 };
 
@@ -1346,7 +1352,11 @@ fn determine_flex_base_size(
             // https://www.w3.org/TR/css-flexbox-1/#min-size-auto
             // A main size transferred through the aspect ratio into an axis with an automatic minimum is not a
             // specified size suggestion: the content floors it (css-sizing-4 §5.1)
-            let specified_main_size = child.size.main(dir).filter(|_| !child.size_has_aspect_ratio_minimum.main(dir));
+            // nor is a size that sizes the item from its content (`calc-size(auto, …)`, as `auto`)
+            let specified_main_size = child
+                .size
+                .main(dir)
+                .filter(|_| !child.size_has_aspect_ratio_minimum.main(dir) && !child.size_is_content_based.main(dir));
             let clamped_min_content_size = min_content_main_size
                 .maybe_max(ratio_main_size)
                 .maybe_min(specified_main_size)
@@ -1566,9 +1576,13 @@ fn item_known_dimension_definiteness(constants: &AlgoConstants, item: &FlexItem)
     let height_is_definite = if dir.is_row() {
         let has_cross_auto_margins = item.margin_is_auto.cross_start(dir) || item.margin_is_auto.cross_end(dir);
         let cross_size = item.size_style.cross(dir);
+        // A cross size that sizes the item from its content (`calc-size(auto, …)`) is definite where `auto` is: when
+        // the item is stretched
+        let content_based = item.size_is_content_based.cross(dir);
         let is_stretched = !has_cross_auto_margins
-            && (cross_size.is_stretch() || (item.align_self == AlignSelf::STRETCH && cross_size.is_auto()));
-        is_stretched || item.size.cross(dir).is_some()
+            && (cross_size.is_stretch()
+                || (item.align_self == AlignSelf::STRETCH && (cross_size.is_auto() || content_based)));
+        is_stretched || (item.size.cross(dir).is_some() && !content_based)
     } else {
         constants.has_definite_main_size || item.flex_basis_is_definite
     };
