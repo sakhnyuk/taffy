@@ -15054,6 +15054,26 @@ mod flex {
     }
 
     #[test]
+    fn flex_column_padded_text_wraps_in_content_box__border_box_ltr() {
+        crate::run_xml_test("flex", "flex_column_padded_text_wraps_in_content_box__border_box_ltr");
+    }
+
+    #[test]
+    fn flex_column_padded_text_wraps_in_content_box__content_box_ltr() {
+        crate::run_xml_test("flex", "flex_column_padded_text_wraps_in_content_box__content_box_ltr");
+    }
+
+    #[test]
+    fn flex_column_padded_text_wraps_in_content_box__border_box_rtl() {
+        crate::run_xml_test("flex", "flex_column_padded_text_wraps_in_content_box__border_box_rtl");
+    }
+
+    #[test]
+    fn flex_column_padded_text_wraps_in_content_box__content_box_rtl() {
+        crate::run_xml_test("flex", "flex_column_padded_text_wraps_in_content_box__content_box_rtl");
+    }
+
+    #[test]
     fn flex_column_relative_all_sides__border_box_ltr() {
         crate::run_xml_test("flex", "flex_column_relative_all_sides__border_box_ltr");
     }

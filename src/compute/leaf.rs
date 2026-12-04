@@ -134,10 +134,13 @@ where
             }),
     };
 
-    // Measure node
+    // Measure node. The measure function sizes the content box: like the available space above, a size the node is
+    // given is passed without its padding, border and scrollbar gutter (a text in a padded box wraps at the content
+    // box's width; the result gets them back below).
     let measured_size = measure_function(
         match run_mode {
-            RunMode::ComputeSize => known_dimensions,
+            RunMode::ComputeSize => known_dimensions
+                .zip_map(content_box_inset.sum_axes(), |known, inset| known.map(|size| f32_max(size - inset, 0.0))),
             RunMode::PerformLayout => Size::NONE,
             RunMode::PerformHiddenLayout => unreachable!(),
         },
