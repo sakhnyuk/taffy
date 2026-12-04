@@ -26,6 +26,21 @@ pub trait ResolveOrZero<TContext, TOutput: TaffyZero> {
     fn resolve_or_zero(self, context: TContext, calc: impl Fn(CalcHandle, f32) -> f32) -> TOutput;
 }
 
+/// Resolves a `calc()` value against a percentage basis that may be indefinite (`None`).
+///
+/// An indefinite basis reaches the resolver as `f32::NAN`. A value that doesn't read its basis
+/// (`calc(10px + 2em)`, a `calc-size()` of a size keyword) resolves to a length all the same, as a
+/// length does; one that reads it comes back as NaN (`NaN * percentage` is NaN) and is `None`, as a
+/// percentage of an indefinite basis is.
+///
+/// Not inlined: the `calc()` branch stays out of the hot resolution of lengths and percentages.
+#[cfg(feature = "calc")]
+#[inline(never)]
+fn resolve_calc(handle: CalcHandle, context: Option<f32>, calc: impl Fn(CalcHandle, f32) -> f32) -> Option<f32> {
+    let value = calc(handle, context.unwrap_or(f32::NAN));
+    (!value.is_nan()).then_some(value)
+}
+
 impl MaybeResolve<Option<f32>, Option<f32>> for LengthPercentage {
     /// Converts the given [`LengthPercentage`] into an absolute length
     /// Can return `None`
@@ -34,7 +49,7 @@ impl MaybeResolve<Option<f32>, Option<f32>> for LengthPercentage {
             CompactLength::LENGTH_TAG => Some(self.0.value()),
             CompactLength::PERCENT_TAG => context.map(|dim| dim * self.0.value()),
             #[cfg(feature = "calc")]
-            _ if self.0.is_plain_calc() => context.map(|dim| calc(self.0.calc_value(), dim)),
+            _ if self.0.is_plain_calc() => resolve_calc(self.0.calc_value(), context, calc),
             _ => unreachable!(),
         }
     }
@@ -49,7 +64,7 @@ impl MaybeResolve<Option<f32>, Option<f32>> for LengthPercentageAuto {
             CompactLength::LENGTH_TAG => Some(self.0.value()),
             CompactLength::PERCENT_TAG => context.map(|dim| dim * self.0.value()),
             #[cfg(feature = "calc")]
-            _ if self.0.is_plain_calc() => context.map(|dim| calc(self.0.calc_value(), dim)),
+            _ if self.0.is_plain_calc() => resolve_calc(self.0.calc_value(), context, calc),
             _ => unreachable!(),
         }
     }
@@ -67,7 +82,7 @@ impl MaybeResolve<Option<f32>, Option<f32>> for Dimension {
             CompactLength::LENGTH_TAG => Some(self.0.value()),
             CompactLength::PERCENT_TAG => context.map(|dim| dim * self.0.value()),
             #[cfg(feature = "calc")]
-            _ if self.0.is_plain_calc() => context.map(|dim| calc(self.0.calc_value(), dim)),
+            _ if self.0.is_plain_calc() => resolve_calc(self.0.calc_value(), context, calc),
             // Intrinsic sizing keywords cannot be resolved to a definite size out of context.
             // Layout algorithms that support them must handle them explicitly.
             _ if self.0.is_sizing_keyword() => None,
@@ -192,6 +207,45 @@ mod tests {
         Out: PartialEq + Debug + TaffyZero,
     {
         assert_eq!(input.resolve_or_zero(context, |_, _| 42.42), expected);
+    }
+
+    #[cfg(feature = "calc")]
+    mod maybe_resolve_calc {
+        use super::super::MaybeResolve;
+        use crate::style::{CalcHandle, Dimension, LengthPercentage, LengthPercentageAuto};
+
+        /// `calc(10px)`: doesn't read its basis.
+        const FIXED: u64 = 8;
+        /// `calc(50% + 10px)`.
+        const RELATIVE: u64 = 16;
+
+        fn resolve(val: CalcHandle, basis: f32) -> f32 {
+            match val.to_bits() {
+                FIXED => 10.0,
+                _ => 0.5 * basis + 10.0,
+            }
+        }
+
+        /// With a definite basis a calc() is resolved against it.
+        #[test]
+        fn definite_basis() {
+            let (fixed, relative) = (CalcHandle::from_bits(FIXED), CalcHandle::from_bits(RELATIVE));
+            assert_eq!(Dimension::calc(fixed).maybe_resolve(Some(100.0), resolve), Some(10.0));
+            assert_eq!(Dimension::calc(relative).maybe_resolve(Some(100.0), resolve), Some(60.0));
+        }
+
+        /// With an indefinite basis a calc() that doesn't read it is a length; one that reads it is `None`,
+        /// as a percentage is.
+        #[test]
+        fn indefinite_basis() {
+            let (fixed, relative) = (CalcHandle::from_bits(FIXED), CalcHandle::from_bits(RELATIVE));
+            assert_eq!(Dimension::calc(fixed).maybe_resolve(None, resolve), Some(10.0));
+            assert_eq!(LengthPercentage::calc(fixed).maybe_resolve(None, resolve), Some(10.0));
+            assert_eq!(LengthPercentageAuto::calc(fixed).maybe_resolve(None, resolve), Some(10.0));
+            assert_eq!(Dimension::calc(relative).maybe_resolve(None, resolve), None);
+            assert_eq!(LengthPercentage::calc(relative).maybe_resolve(None, resolve), None);
+            assert_eq!(LengthPercentageAuto::calc(relative).maybe_resolve(None, resolve), None);
+        }
     }
 
     mod maybe_resolve_dimension {

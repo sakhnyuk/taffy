@@ -1,6 +1,6 @@
 //! `fit-content()` with a `calc()` limit. Taffy stores the calc() as an opaque `CalcHandle` which is resolved
 //! through `LayoutPartialTree::resolve_calc_value`, so these tests use a minimal custom tree whose calc
-//! values are `pct * basis + px`.
+//! values are `pct * basis + px`. Also a calc() size in a container of an indefinite height.
 #[cfg(all(feature = "calc", feature = "grid", feature = "block_layout"))]
 mod fit_content_calc {
     use taffy::{
@@ -20,10 +20,12 @@ mod fit_content_calc {
         LengthPercentage::calc(CalcHandle::from_ptr(ptr as *const Calc as *const ()))
     }
 
+    /// With an indefinite basis (NaN) a value without a percentage is its length and one with a percentage NaN
+    /// (`LayoutPartialTree::resolve_calc_value`).
     fn resolve_calc(val: CalcHandle, basis: f32) -> f32 {
         // SAFETY: every calc pointer in this test is created by `calc` above and never freed
         let calc = unsafe { &*(val.ptr() as *const Calc) };
-        calc.pct * basis + calc.px
+        if calc.pct == 0.0 { calc.px } else { calc.pct * basis + calc.px }
     }
 
     enum Kind {
@@ -287,5 +289,54 @@ mod fit_content_calc {
             layout_single_column_grid(fit_content(calc(0.0, 0.5)), auto(), AvailableSpace::MaxContent);
         assert_eq!(container_width, 150.0);
         assert_eq!(item_width, 75.0);
+    }
+
+    /// A block of an automatic height holding a 100px tall leaf whose block-axis sizes are `sizes`
+    /// (height, min-height, max-height): the leaf's height and the block's.
+    fn calc_heights_in_auto_height_block(
+        sizes: Size<Dimension>,
+        min: LengthPercentageAuto,
+        max: LengthPercentageAuto,
+    ) -> (f32, f32) {
+        let mut root = Node::new(
+            Kind::Block,
+            Style {
+                display: Display::Block,
+                size: Size { width: length(100.0), height: auto() },
+                ..Default::default()
+            },
+            vec![Node::leaf(
+                10.0,
+                10.0,
+                100.0,
+                Style {
+                    size: sizes,
+                    min_size: Size { width: auto(), height: min },
+                    max_size: Size { width: auto(), height: max },
+                    ..Default::default()
+                },
+            )],
+        );
+        root.compute_layout(Size::MAX_CONTENT);
+        (root.children[0].layout.size.height, root.layout.size.height)
+    }
+
+    fn height(h: Dimension) -> Size<Dimension> {
+        Size { width: auto(), height: h }
+    }
+
+    /// A calc() height that doesn't read its percentage basis is a length though the container's height is
+    /// automatic (Chrome: `height: calc-size(auto, size / 2)`, or a `calc()` of lengths only, sizes the box
+    /// and its container); one that reads it behaves as `auto`, as a percentage height does.
+    #[test]
+    fn block_item_calc_height_in_auto_height_container() {
+        let none = LengthPercentageAuto::auto();
+        assert_eq!(calc_heights_in_auto_height_block(height(calc(40.0, 0.0).into()), none, none), (40.0, 40.0));
+        assert_eq!(calc_heights_in_auto_height_block(height(calc(40.0, 0.5).into()), none, none), (100.0, 100.0));
+        assert_eq!(calc_heights_in_auto_height_block(height(percent(0.5)), none, none), (100.0, 100.0));
+        // min-height and max-height
+        let fixed = |px| LengthPercentageAuto::from(calc(px, 0.0));
+        assert_eq!(calc_heights_in_auto_height_block(height(auto()), fixed(150.0), none), (150.0, 150.0));
+        assert_eq!(calc_heights_in_auto_height_block(height(auto()), none, fixed(30.0)), (30.0, 30.0));
     }
 }
