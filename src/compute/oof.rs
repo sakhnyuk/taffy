@@ -687,7 +687,10 @@ pub(crate) fn layout_oof_box<Tree: LayoutContainingBlock>(
     // A height that is measured from the box's content (rather than coming from its styles, its
     // containing block, or an aspect ratio) is not definite: percentage heights of the box's
     // children do not resolve against it.
-    let height_is_definite = known_dimensions.height.is_some() && !keyword_height_is_measured;
+    // So is a height that sizes the box from its content through a `calc()` (`calc-size(auto, …)`).
+    let height_is_definite = known_dimensions.height.is_some()
+        && !keyword_height_is_measured
+        && !tree.is_content_based_calc(size_style.height);
 
     let final_size = match (known_dimensions.width, known_dimensions.height) {
         (Some(width), Some(height)) => Size { width, height },

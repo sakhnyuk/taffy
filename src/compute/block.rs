@@ -574,6 +574,8 @@ fn compute_inner(
     let preferred = style.size().maybe_resolve(parent_size, |val, basis| tree.calc(val, basis));
     let size = preferred.maybe_apply_aspect_ratio(aspect_ratio).maybe_add(box_sizing_adjustment);
     let preferred = known_dimensions.or(preferred);
+    // A height that sizes the box from its content (`calc-size(auto, …)`) is no percentage basis
+    let height_is_content_based = tree.is_content_based_calc(style.size().height);
     let min_size = style
         .min_size()
         .maybe_resolve(parent_size, |val, basis| tree.calc(val, basis))
@@ -682,9 +684,13 @@ fn compute_inner(
     // so they cannot serve as the percentage basis for children either
     // (https://drafts.csswg.org/css-flexbox/#min-size-auto: the content size suggestion
     // must not be influenced by the item's specified height).
-    let container_percentage_resolution_height = percentage_basis_dimensions
-        .height
-        .or(if inputs.sizing_mode == SizingMode::InherentSize { size.height.maybe_max(min_size.height) } else { None });
+    let container_percentage_resolution_height = percentage_basis_dimensions.height.or(
+        if inputs.sizing_mode == SizingMode::InherentSize && !height_is_content_based {
+            size.height.maybe_max(min_size.height)
+        } else {
+            None
+        },
+    );
 
     // 3. Perform final item layout and return content height
     //
@@ -1520,7 +1526,11 @@ fn perform_final_layout_on_in_flow_children<Tree: LayoutBlockContainer>(
                     is_stretch,
                     non_stretch_justify_self.is_some(),
                 ),
-                known_dimensions_are_definite: Size { width: true, height: true },
+                // A height that sizes the item from its content (`calc-size(auto, …)`) is no percentage basis
+                known_dimensions_are_definite: Size {
+                    width: true,
+                    height: !tree.is_content_based_calc(item.size_style.height),
+                },
                 parent_size,
                 available_space: available_space.map_width(|_| AvailableSpace::Definite(stretch_width)),
                 vertical_margins_are_collapsible: if item.is_in_same_bfc { Line::TRUE } else { Line::FALSE },

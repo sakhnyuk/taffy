@@ -200,6 +200,16 @@ pub trait LayoutPartialTree: TraversePartialTree {
         if basis.is_nan() { f32::NAN } else { 0.0 }
     }
 
+    /// Whether a `calc()` value sizes the box from its content: a `calc-size()` whose basis is `auto` or an intrinsic
+    /// size keyword (`min-content`, `max-content`, `fit-content`), CSS Values 5. Such a size is not definite: it is
+    /// no percentage basis for the box's children in the block axis and no specified size suggestion for a flex
+    /// item's automatic minimum, as `auto` isn't.
+    #[inline(always)]
+    fn calc_is_content_based(&self, val: CalcHandle) -> bool {
+        let _ = val;
+        false
+    }
+
     /// Set the node's unrounded layout
     fn set_unrounded_layout(&mut self, node_id: NodeId, layout: &Layout);
 
@@ -491,6 +501,21 @@ pub(crate) trait LayoutPartialTreeExt: LayoutPartialTree {
     #[cfg(not(feature = "calc"))]
     fn calc(&self, _val: CalcHandle, _basis: f32) -> f32 {
         0.0
+    }
+
+    /// Whether a size is a `calc()` value that sizes the box from its content (`calc_is_content_based`)
+    #[inline(always)]
+    #[cfg(feature = "calc")]
+    fn is_content_based_calc(&self, size: crate::style::Dimension) -> bool {
+        let raw = size.into_raw();
+        raw.is_plain_calc() && self.calc_is_content_based(raw.calc_value())
+    }
+
+    /// Whether a size is a `calc()` value that sizes the box from its content (`calc_is_content_based`)
+    #[inline(always)]
+    #[cfg(not(feature = "calc"))]
+    fn is_content_based_calc(&self, _size: crate::style::Dimension) -> bool {
+        false
     }
 }
 

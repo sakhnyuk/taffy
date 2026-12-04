@@ -6,6 +6,7 @@ mod hand_written {
     mod block_replaced;
     mod border_and_padding;
     mod caching;
+    mod calc_size_content_based;
     mod compressible_replaced;
     mod detailed_grid_info;
     mod fit_content_calc;
