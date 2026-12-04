@@ -190,11 +190,14 @@ pub trait LayoutPartialTree: TraversePartialTree {
     fn get_core_container_style(&self, node_id: NodeId) -> Self::CoreContainerStyle<'_>;
 
     /// Resolve a `calc()` value (identified by the [`CalcHandle`] it was created with) against a percentage basis
+    ///
+    /// An indefinite basis is passed as `f32::NAN`: return the value if it doesn't depend on the basis
+    /// (`calc(10px + 2em)`), else NaN, and the value then behaves as a percentage of an indefinite basis does.
     #[inline(always)]
     fn resolve_calc_value(&self, val: CalcHandle, basis: f32) -> f32 {
         let _ = val;
-        let _ = basis;
-        0.0
+        // An indefinite basis stays indefinite (`None`), as it did before the resolver was asked for one
+        if basis.is_nan() { f32::NAN } else { 0.0 }
     }
 
     /// Set the node's unrounded layout

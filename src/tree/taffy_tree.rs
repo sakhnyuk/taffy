@@ -404,8 +404,9 @@ where
     }
 
     #[inline(always)]
-    fn resolve_calc_value(&self, _val: CalcHandle, _basis: f32) -> f32 {
-        0.0
+    fn resolve_calc_value(&self, _val: CalcHandle, basis: f32) -> f32 {
+        // An indefinite basis stays indefinite (`LayoutPartialTree::resolve_calc_value`)
+        if basis.is_nan() { f32::NAN } else { 0.0 }
     }
 
     #[inline(always)]
